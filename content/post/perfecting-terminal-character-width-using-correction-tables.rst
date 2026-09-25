@@ -39,7 +39,7 @@ Modelike 2027
 
 The design of DEC Private Mode 2027 (`Grapheme Clustering`_, 2021) is a binary indicator of whether
 a terminal reports to support grapheme clustering.  Hashimoto's `Grapheme Clusters and Terminal
-Emulators`_ (2023) explains the mode plainly for a single ZWJ codepoint.
+Emulators`_ (2023) explains the mode plainly for a single Emoji with ZWJ example.
 
 But grapheme support is *not* a binary indicator of terminal width measurements. With ``ucs-detect``, I
 have measured:

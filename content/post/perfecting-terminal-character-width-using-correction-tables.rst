@@ -240,7 +240,7 @@ and `urwid#1100 <https://github.com/urwid/urwid/pull/1100>`_,
    :target: /images/rich-before-and-after.png
    :align: center
 
-   Before and after screenshots of ``rich#3956``.
+   Before and after screenshots of `rich#3956 <https://github.com/Textualize/rich/pull/3956>`_.
 
 Setting limits on Grapheme widths
 =================================

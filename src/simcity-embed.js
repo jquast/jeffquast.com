@@ -1434,6 +1434,7 @@ embedEl.addEventListener("pointerdown", () => ensureAudio(), { once: true });
 
 // One wheel notch is one quarter-step rung, anchored at the cursor; the map
 // captures the wheel at every zoom level, but leaves Ctrl/Cmd+wheel alone.
+// Wheel up (deltaY < 0) zooms in, the way every other map on the web does.
 let wheelAccum = 0;
 
 function setZoom(z, cx, cy, snap = true) {
@@ -1475,7 +1476,7 @@ canvas.addEventListener("wheel", (e) => {
   if (e.deltaMode === 1) d *= 33;
   else if (e.deltaMode === 2) d *= 100;
   e.preventDefault();
-  wheelAccum += d / 100;
+  wheelAccum -= d / 100;
   const steps = Math.round(wheelAccum);
   if (steps !== 0) {
     wheelAccum -= steps;

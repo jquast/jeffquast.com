@@ -92,9 +92,9 @@ The game completes with one of 4 basic scores:
 Basic Strategy
 ==============
 
-When I loaded this onto my Apple 1 and played a few rounds, I was reminded of
-how difficult it was to play this game as a child. I pulled out a HP-15C
-calculator and used this basic strategy:
+When I loaded this onto my Apple 1 and played a few rounds, I was reminded of how difficult it was
+to play this game as a child. I pulled out my software `fork of the HP-15C
+<https://github.com/jquast/HP-15C>`_ calculator and used this basic strategy:
 
 - Calculate the amount of grain needed to feed the population and seed plantable acres.
 

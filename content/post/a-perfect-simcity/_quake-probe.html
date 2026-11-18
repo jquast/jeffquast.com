@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>quake probe</title>
+<style>
+ body{font:14px/1.5 Menlo,Consolas,monospace;background:#111;color:#ddd;
+      margin:0;padding:16px}
+ table{border-collapse:collapse;margin:12px 0}
+ td{padding:2px 14px 2px 0;vertical-align:top}
+ .y{color:#6c6}.n{color:#f66}
+ canvas{display:block;width:100%;height:auto;background:#000;border:1px solid #444;
+        image-rendering:pixelated}
+ button{font:inherit;background:#333;color:#eee;border:1px solid #666;
+        border-radius:3px;padding:6px 14px;cursor:pointer;margin:8px 8px 8px 0}
+ #log{white-space:pre-wrap;color:#9ac}
+</style></head><body>
+<h3>earthquake shake probe</h3>
+<table id=sig></table>
+<button id=go>Shake (same math as the embed)</button>
+<button id=force>Shake ignoring reduced-motion</button>
+<canvas id=c width=480 height=300></canvas>
+<div id=log></div>
+<script>
+const mq = (q) => window.matchMedia && window.matchMedia(q);
+const rows = [
+  ["prefers-reduced-motion: reduce", mq("(prefers-reduced-motion: reduce)")
+      && mq("(prefers-reduced-motion: reduce)").matches],
+  ["prefers-reduced-motion: no-preference", mq("(prefers-reduced-motion: no-preference)")
+      && mq("(prefers-reduced-motion: no-preference)").matches],
+  ["pointer: fine", mq("(pointer: fine)") && mq("(pointer: fine)").matches],
+  ["devicePixelRatio", window.devicePixelRatio],
+  ["userAgent", navigator.userAgent],
+];
+document.getElementById("sig").innerHTML = rows.map(([k, v]) =>
+  `<tr><td>${k}</td><td class="${v === true ? "y" : v === false ? "n" : ""}">${v}</td></tr>`
+).join("");
+
+// A stand-in for the map: a grid, so any translate is obvious.
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const off = document.createElement("canvas");
+off.width = 480; off.height = 300;
+const octx = off.getContext("2d");
+for (let y = 0; y < 300; y += 20) for (let x = 0; x < 480; x += 20) {
+  octx.fillStyle = ((x / 20 + y / 20) & 1) ? "#2a4a2a" : "#1a2f4a";
+  octx.fillRect(x, y, 20, 20);
+}
+octx.fillStyle = "#c84"; octx.fillRect(200, 120, 80, 60);
+
+// Lifted verbatim from simcity-embed.js.
+const QUAKE_REACH_FRAC = 0.018, QUAKE_REACH_MIN = 3, QUAKE_MAX_MS = 2000;
+const stillness = window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)");
+function wantsStillness() { return !!(stillness && stillness.matches); }
+let quakeEnds = 0, quakeSpan = 1, shakeX = 0, shakeY = 0;
+function quakeReach() {
+  return Math.max(QUAKE_REACH_MIN, (c.clientWidth || 390) * QUAKE_REACH_FRAC);
+}
+function startQuake(strength, force) {
+  if (!force && wantsStillness()) { say("suppressed: prefers-reduced-motion"); return; }
+  quakeSpan = Math.min(QUAKE_MAX_MS, Math.max(1, strength || 1000));
+  quakeEnds = Date.now() + quakeSpan;
+  say(`started: span ${quakeSpan}ms, reach ${quakeReach().toFixed(1)} CSS px, ` +
+      `gain ${(c.width / Math.max(1, c.clientWidth)).toFixed(2)}`);
+}
+function stepShake() {
+  const left = quakeEnds - Date.now();
+  if (left <= 0) { shakeX = shakeY = 0; return false; }
+  const reach = quakeReach() * (left / quakeSpan);
+  shakeX = Math.round((Math.random() * 2 - 1) * reach);
+  shakeY = Math.round((Math.random() * 2 - 1) * reach);
+  return shakeX !== 0 || shakeY !== 0;
+}
+let peak = 0;
+function frame() {
+  const shaking = stepShake();
+  if (shaking) {
+    peak = Math.max(peak, Math.abs(shakeX), Math.abs(shakeY));
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, c.width, c.height); ctx.restore();
+    ctx.save();
+    const gain = c.width / Math.max(1, c.clientWidth);
+    ctx.translate(Math.round(shakeX * gain), Math.round(shakeY * gain));
+  }
+  ctx.drawImage(off, 0, 0);
+  if (shaking) ctx.restore();
+}
+setInterval(frame, 33);
+const logEl = document.getElementById("log");
+function say(m) { logEl.textContent += m + "\n"; }
+document.getElementById("go").onclick = () => { peak = 0; startQuake(650, false);
+  setTimeout(() => say(`  peak offset seen: ${peak} px`), 800); };
+document.getElementById("force").onclick = () => { peak = 0; startQuake(650, true);
+  setTimeout(() => say(`  peak offset seen: ${peak} px`), 800); };
+</script></body></html>

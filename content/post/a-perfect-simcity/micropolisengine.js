@@ -91,7 +91,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: /tmp/tmpn1y3k7gq.js
+// include: /tmp/tmpp_yu1la4.js
 
   if (!Module['expectedDataFileDownloads']) Module['expectedDataFileDownloads'] = 0;
   Module['expectedDataFileDownloads']++;
@@ -110,7 +110,7 @@ if (ENVIRONMENT_IS_NODE) {
         // web worker
         PACKAGE_PATH = encodeURIComponent(location.pathname.substring(0, location.pathname.lastIndexOf('/')) + '/');
       }
-      var PACKAGE_NAME = 'build/micropolisengine.data';
+      var PACKAGE_NAME = '/tmp/out/micropolisengine.data';
       var REMOTE_PACKAGE_BASE = 'micropolisengine.data';
       var REMOTE_PACKAGE_NAME = Module['locateFile'] ? Module['locateFile'](REMOTE_PACKAGE_BASE, '') : REMOTE_PACKAGE_BASE;
       var REMOTE_PACKAGE_SIZE = metadata['remote_package_size'];
@@ -193,9 +193,9 @@ Module['FS_createPath']("/", "cities", true, true);
             // canOwn this data in the filesystem, it is a slice into the heap that will never change
         Module['FS_createDataFile'](name, null, data, true, true, true);
           }
-          Module['removeRunDependency']('datafile_build/micropolisengine.data');
+          Module['removeRunDependency']('datafile_/tmp/out/micropolisengine.data');
       }
-      Module['addRunDependency']('datafile_build/micropolisengine.data');
+      Module['addRunDependency']('datafile_/tmp/out/micropolisengine.data');
 
       if (!Module['preloadResults']) Module['preloadResults'] = {};
 
@@ -215,25 +215,25 @@ Module['FS_createPath']("/", "cities", true, true);
     }
 
     }
-    loadPackage({"files": [{"filename": "/cities/perfectcity001.cty", "start": 0, "end": 27120}], "remote_package_size": 27120});
+    loadPackage({"files": [{"filename": "/cities/about.cty", "start": 0, "end": 27120}], "remote_package_size": 27120});
 
   })();
 
-// end include: /tmp/tmpn1y3k7gq.js
-// include: /tmp/tmpxfzu29j5.js
+// end include: /tmp/tmpp_yu1la4.js
+// include: /tmp/tmp95ka3a71.js
 
     // All the pre-js content up to here must remain later on, we need to run
     // it.
     if ((typeof ENVIRONMENT_IS_WASM_WORKER != 'undefined' && ENVIRONMENT_IS_WASM_WORKER) || (typeof ENVIRONMENT_IS_PTHREAD != 'undefined' && ENVIRONMENT_IS_PTHREAD) || (typeof ENVIRONMENT_IS_AUDIO_WORKLET != 'undefined' && ENVIRONMENT_IS_AUDIO_WORKLET)) Module['preRun'] = [];
     var necessaryPreJSTasks = Module['preRun'].slice();
-  // end include: /tmp/tmpxfzu29j5.js
-// include: /tmp/tmp3snmb7jc.js
+  // end include: /tmp/tmp95ka3a71.js
+// include: /tmp/tmprir6lrir.js
 
     if (!Module['preRun']) throw 'Module.preRun should exist because file support used it; did a pre-js delete it?';
     necessaryPreJSTasks.forEach((task) => {
       if (Module['preRun'].indexOf(task) < 0) throw 'All preRun tasks that exist before user pre-js code should remain after; did you replace Module or modify Module.preRun?';
     });
-  // end include: /tmp/tmp3snmb7jc.js
+  // end include: /tmp/tmprir6lrir.js
 
 
 var programArgs = [];
@@ -1042,16 +1042,12 @@ async function createWasm() {
     }
   
   var uncaughtExceptionCount = 0;
-  
-  var __Unwind_RaiseException = (ex) => {
-      assert(false, 'Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.');
-    };
   var ___cxa_throw = (ptr, type, destructor) => {
       var info = new ExceptionInfo(ptr);
       // Initialize ExceptionInfo content after it was allocated in __cxa_allocate_exception.
       info.init(type, destructor);
       uncaughtExceptionCount++;
-      __Unwind_RaiseException(ptr);
+      assert(false, 'Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.');
     };
 
   var syscallGetVarargI = () => {
@@ -6330,6 +6326,8 @@ ${functionBody}
   
 
 
+  var FS_readFile = (...args) => FS.readFile(...args);
+
 
 
   var FS_createPath = (...args) => FS.createPath(...args);
@@ -6405,6 +6403,7 @@ if (Module['printErr']) err = Module['printErr'];
   Module['FS_unlink'] = FS_unlink;
   Module['FS_createPath'] = FS_createPath;
   Module['FS_createDevice'] = FS_createDevice;
+  Module['FS_readFile'] = FS_readFile;
   Module['FS_createDataFile'] = FS_createDataFile;
   Module['FS_createLazyFile'] = FS_createLazyFile;
   var missingLibrarySymbols = [
@@ -6681,7 +6680,6 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'FS_fileDataToTypedArray',
   'FS_stdin_getChar_buffer',
   'FS_stdin_getChar',
-  'FS_readFile',
   'FS',
   'FS_root',
   'FS_mounts',

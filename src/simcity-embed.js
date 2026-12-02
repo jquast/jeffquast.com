@@ -2,7 +2,7 @@
 // page and draws it with the original DOS tile art onto a canvas.
 "use strict";
 
-import initModule from "./micropolisengine.js";
+import initModule from "./micropolisengine.js?v=3";
 
 // Art is a <set>_<mode> pair of PNGs in gfx/. Tile size is a property of the
 // mode; all sets share the same tile order, so a set swap is a pure art swap.
@@ -159,6 +159,21 @@ const WORLD_W = 120;
 const WORLD_H = 100;
 const VALVE_RANGE = 2000;
 
+// The engine's three 8-bit map-view overlays, 60x50, column-major.  A cell is
+// painted with one of the DOS view's eight ramp colours, 32 values to a colour:
+// the map is not a continuous gradient, so neither is this.
+const LAYER_ADDRESS = {
+  landValue: "getLandValueMapAddress",
+  pollution: "getPollutionMapAddress",
+  crime: "getCrimeMapAddress",
+};
+const LAYER_STOPS = [
+  [0, 170, 255], [42, 127, 233], [127, 42, 191], [170, 0, 170],
+  [191, 0, 127], [212, 0, 85], [233, 0, 42], [255, 0, 0],
+];
+const LAYER_COLORS = LAYER_STOPS.map(([r, g, b]) => `rgb(${r},${g},${b})`);
+const LAYER_BAND = 256 / LAYER_COLORS.length;
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -227,13 +242,16 @@ const DISASTER_ACTIONS = {
   meltdown: "makeMeltdown", firebombs: "makeFireBombs",
 };
 
-// The published set: five cities built to maximise the game's own score and
-// five built to maximise population, each half ranked best-first by its own
-// twelve-seed verify.  There is no honest joint ranking of a 930-point village
-// against a half-million-person megalopolis, so the two halves are named
-// rather than merged into one numbering.
+// The published set: five cities built to maximise the game's own score, then
+// the best of them with its parks pushed past the land-value Byte overflow
+// (badvalue1), then five built to maximise population, each half ranked
+// best-first by its own twelve-seed verify.  There is no honest joint ranking
+// of a 930-point village against a half-million-person megalopolis, so the
+// two halves are named rather than merged into one numbering.
 const CITIES = [
-  ...Array.from({ length: 5 }, (_, i) => `bigscore${i + 1}.cty`),
+  "bigscore1.cty",
+  "badvalue1.cty",
+  ...Array.from({ length: 4 }, (_, i) => `bigscore${i + 2}.cty`),
   ...Array.from({ length: 5 }, (_, i) => `bigpop${i + 1}.cty`),
 ];
 
@@ -274,7 +292,7 @@ const engine = await initModule({
   print: () => {},
   printErr: (e) => console.warn(e),
   setStatus: setStatus,
-  locateFile: (f) => "./" + f,
+  locateFile: (f) => "./" + f + "?v=3",
 });
 
 const messages = [];
@@ -323,6 +341,14 @@ function mapView() {
   const heap = engine.HEAPU16;
   const addr = m.getMapAddress();
   return heap.subarray(addr >> 1, (addr >> 1) + m.getMapSize() / 2);
+}
+
+// Live view of one of the 8-bit cluster maps (x * MAP_H + y), re-acquired for
+// the same reason as mapView().
+function clusterView(addr) {
+  const heap = engine.HEAPU16;
+  return new Uint8Array(heap.buffer, addr,
+                        m.getMapClusterWidth() * m.getMapClusterHeight());
 }
 
 // ---- audio ------------------------------------------------------------
@@ -548,6 +574,7 @@ function bottomBarParts(c) {
 // so the bar does not flash the wrong one before this file runs.
 let currentMode = "ega";
 let currentSet = "classic";
+let currentLayer = "";      // "" (city), "landValue", "pollution" or "crime"
 let sheet = null;           // current pair's tile atlas Image
 let spriteSheet = null;     // current pair's sprite sheet Image
 let spriteRows = null;      // current pair's frame rects (type -> row)
@@ -718,6 +745,22 @@ const mapCtx = mapCanvas.getContext("2d");
 mapCanvas.width = WORLD_W * TILE_W;
 mapCanvas.height = WORLD_H * TILE_H;
 
+// Overlay fill: a 1-px checkerboard, two pixels of a 2x2 tile with the second
+// offset one column, so the terrain reads through the colour as a dither
+// rather than an opaque wash.  The pattern is anchored to the map canvas, not
+// the screen, so the checker stays registered to the tiles while panning and
+// scales with them.
+const LAYER_DITHER = LAYER_COLORS.map((colour) => {
+  const dither = document.createElement("canvas");
+  dither.width = 2;
+  dither.height = 2;
+  const ditherCtx = dither.getContext("2d");
+  ditherCtx.fillStyle = colour;
+  ditherCtx.fillRect(0, 0, 1, 1);
+  ditherCtx.fillRect(1, 1, 1, 1);
+  return mapCtx.createPattern(dither, "repeat");
+});
+
 function draw(map) {
   // Fitted draws at native size and lets CSS do the fitting, so the drawing
   // scale is `scale` alone -- zoom is the apparent result, not an input.
@@ -734,6 +777,23 @@ function draw(map) {
       const t = fixChurch(map[x * WORLD_H + y] & 1023);
       mapCtx.drawImage(sheet, (t % TILES_X) * TILE_W, ((t / TILES_X) | 0) * TILE_H,
                        TILE_W, TILE_H, x * TILE_W, y * TILE_H, TILE_W, TILE_H);
+    }
+  }
+  if (currentLayer) {
+    const values = clusterView(m[LAYER_ADDRESS[currentLayer]]());
+    const cs = m.getMapClusterSize();
+    const cw = m.getMapClusterWidth();
+    const ch = m.getMapClusterHeight();
+    const cx1 = Math.min(cw, Math.ceil(x1 / cs));
+    const cy1 = Math.min(ch, Math.ceil(y1 / cs));
+    for (let cy = Math.max(0, Math.floor(y0 / cs)); cy < cy1; cy++) {
+      for (let cx = Math.max(0, Math.floor(x0 / cs)); cx < cx1; cx++) {
+        const v = values[cx * ch + cy];
+        if (!v) continue;              // nothing there: the city shows through
+        mapCtx.fillStyle = LAYER_DITHER[Math.min(
+          LAYER_DITHER.length - 1, (v / LAYER_BAND) | 0)];
+        mapCtx.fillRect(cx * cs * TILE_W, cy * cs * TILE_H, cs * TILE_W, cs * TILE_H);
+      }
     }
   }
   ctx.drawImage(mapCanvas, x0 * TILE_W, y0 * TILE_H,
@@ -1108,6 +1168,16 @@ async function loadCityAt(i) {
     m.setEnableDisasters(disasterPref === "auto");
     m.setAutoBudget(true);
     applyTax();
+    // The terrain channel (tempMap3 -> terrainDensityMap -> landValueMap) is a
+    // recursive filter run once per simulation cycle, so a freshly loaded city
+    // paints a land value map one half-step from its fixed point and climbs for
+    // the next few cycles.  Two scans reach the fixed point before the first
+    // paint, so the overlay shows what the DOS game shows after a few seconds
+    // rather than a diamond that grows as time advances.
+    if (typeof m.pollutionTerrainLandValueScan === "function") {
+      m.pollutionTerrainLandValueScan();
+      m.pollutionTerrainLandValueScan();
+    }
     disasterSel.value = disasterPref;
     // Zoom and pan are kept across reloads.
     resizeCanvas();
@@ -1250,6 +1320,41 @@ for (const btn of setButtons) {
   btn.addEventListener("click", () => switchArt(btn.dataset.set, currentMode));
 }
 
+// ---- map overlays -----------------------------------------------------------
+//
+// One overlay at a time, painted over the city; cells reading zero (the
+// engine's "not graded here") are left transparent so the city shows through.
+// The engine repaints the three maps on its own schedule, so the overlay is
+// rebuilt from the buffers on the next animation frame rather than cached.
+
+const mapBar = $("simcity-mapbar");
+const mapButtons = mapBar ? [...mapBar.querySelectorAll("button")] : [];
+const legend = $("simcity-legend");
+const legendSteps = $("simcity-legend-steps");
+if (legendSteps) {
+  // Low to high; the stylesheet stacks them upward, so max sits at the top.
+  for (const color of LAYER_COLORS) {
+    const step = document.createElement("i");
+    step.style.background = color;
+    legendSteps.append(step);
+  }
+}
+
+function setLayer(layer) {
+  if (layer === currentLayer) return;
+  currentLayer = layer;
+  for (const btn of mapButtons) {
+    btn.classList.toggle("simcity-mode-active",
+                         (btn.dataset.layer || "") === currentLayer);
+  }
+  if (legend) legend.classList.toggle("simcity-legend-on", !!currentLayer);
+  if (sheet) draw(mapView());
+}
+
+for (const btn of mapButtons) {
+  btn.addEventListener("click", () => setLayer(btn.dataset.layer || ""));
+}
+
 // ---- overlay control auto-hide ---------------------------------------------
 //
 // The map overlays fade out (opacity + pointer-events, so nothing moves) once
@@ -1262,7 +1367,7 @@ for (const btn of setButtons) {
 // any touch brings them back.  The CSS carries the same split.
 const CHROME_IDLE_MS = 2000;
 const CONTROL_SELECTOR =
-  ".simcity-zoombar, .simcity-topbar, .simcity-setbar";
+  ".simcity-zoombar, .simcity-topbar, .simcity-setbar, .simcity-mapbar";
 const finePointer = !window.matchMedia ||
   window.matchMedia("(pointer: fine)").matches;
 let chromeTimer = 0;

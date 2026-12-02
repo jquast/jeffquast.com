@@ -13,8 +13,8 @@ from pathlib import Path
 
 DEFAULT_DIR = Path(__file__).resolve().parents[1] / "content/post/a-perfect-simcity"
 # One city is left in the preload package as a boot city.  Nothing opens it:
-# the embed's CITIES list (bigscore1-5, bigpop1-5) is published from the
-# perfect-city repo into cities/ and fetched on demand.  The package is kept at
+# the embed's CITIES list (bigscore1-5, badvalue1, bigpop1-5) is published from
+# the perfect-city repo into cities/ and fetched on demand.  The package is kept at
 # one file because that is what creates /cities in the engine's filesystem, and
 # because a zero-file package is not a shape the loader is known to accept.
 #

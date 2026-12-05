@@ -20,10 +20,10 @@ screen displays a Score of 0 to 1000, and I struggled to reach 900 and never und
 Discovering these factors by play is the fun of a simulation game, and this one has the advantage
 that the source code is also available.
 
-`Don Hopkins`_ has been maintaining FOSS ports of `SimCity (1989)`_ as Micropolis_ and
-MicropolisCore_, faithfully reproducing the ruleset of the original. Using the Python shims provided
-by gym-city_ I have run many experiments and share these results here, presenting five high-scoring
-and five high-population cities, designed algorithmically using the strategies shared below.
+`Don Hopkins`_ has kept FOSS ports of the 1989 game alive as Micropolis_ and MicropolisCore_, rules
+intact.  I started with imperative code driving the gym-city_ shims, then refined what it produced
+with the `CP-SAT`_ solver.  Below I share algorithmic results, the best and worst of the
+circumstances described here.
 
 .. raw:: html
 
@@ -74,15 +74,13 @@ and five high-population cities, designed algorithmically using the strategies s
      }
      #simcity-embed.simcity-zoomed canvas.simcity-grabbing { cursor: grabbing; }
      /* Every control floating over the map is sized from one place, so the
-        zoom, VGA/EGA/Mono, sound, music and fullscreen buttons all tap alike.
-        The top-right group is a flex row, and wraps to two rows on narrow
-        screens rather than being packed by hand-counted pixel offsets. */
+        zoom, sound, music and fullscreen buttons and the overlay toggles all
+        tap alike.  The top-right group is a flex row. */
      #simcity-embed .simcity-topbar {
        position: absolute; top: 6px; right: 6px; z-index: 5;
        display: flex; justify-content: flex-end; gap: 4px;
        max-width: calc(100% - 94px);
      }
-     #simcity-embed .simcity-modebar,
      #simcity-embed .simcity-iconbar {
        display: flex; justify-content: flex-end; gap: 4px;
      }
@@ -91,14 +89,11 @@ and five high-population cities, designed algorithmically using the strategies s
        display: flex; flex-direction: column; align-items: flex-end;
        gap: 4px; max-width: calc(100% - 12px);
      }
-     #simcity-embed .simcity-setbar,
      #simcity-embed .simcity-mapbar {
        display: flex; flex-wrap: wrap; justify-content: flex-end;
        gap: 4px; max-width: 100%;
      }
      #simcity-embed .simcity-zoombar button,
-     #simcity-embed .simcity-modebar button,
-     #simcity-embed .simcity-setbar button,
      #simcity-embed .simcity-mapbar button,
      #simcity-embed .simcity-fscreen {
        box-sizing: border-box;
@@ -108,26 +103,18 @@ and five high-population cities, designed algorithmically using the strategies s
        min-height: 36px;
      }
      #simcity-embed .simcity-zoombar button:hover,
-     #simcity-embed .simcity-modebar button:hover,
-     #simcity-embed .simcity-setbar button:hover,
      #simcity-embed .simcity-mapbar button:hover,
      #simcity-embed .simcity-fscreen:hover { background: rgba(0, 0, 0, .85); }
      #simcity-embed .simcity-zoombar button,
      #simcity-embed .simcity-fscreen {
        width: 36px; padding: 0; font-size: 16px;
      }
-     #simcity-embed .simcity-modebar button {
-       font-size: 13px; padding: 0 10px;
-     }
-     #simcity-embed .simcity-setbar button,
      #simcity-embed .simcity-mapbar button {
        font-size: 12px; padding: 0 10px; min-height: 32px;
      }
      #simcity-embed #simcity-music.simcity-fscreen:not(.simcity-sound-on) {
        text-decoration: line-through; color: #bbb;
      }
-     #simcity-embed .simcity-modebar button.simcity-mode-active,
-     #simcity-embed .simcity-setbar button.simcity-mode-active,
      #simcity-embed .simcity-mapbar button.simcity-mode-active {
        background: rgba(40, 100, 170, .85); border-color: #8ac; font-weight: bold;
      }
@@ -136,29 +123,23 @@ and five high-population cities, designed algorithmically using the strategies s
          flex-direction: column; align-items: flex-end;
          max-width: calc(100% - 12px);
        }
-       #simcity-embed .simcity-modebar { order: 1; }
-       #simcity-embed .simcity-setbar button,
        #simcity-embed .simcity-mapbar button { font-size: 11px; padding: 0 8px; }
      }
      @media (pointer: coarse) {
        #simcity-embed .simcity-zoombar button,
        #simcity-embed .simcity-fscreen { width: 40px; }
        #simcity-embed .simcity-zoombar button,
-       #simcity-embed .simcity-modebar button,
        #simcity-embed .simcity-fscreen { min-height: 40px; }
-       #simcity-embed .simcity-setbar button,
        #simcity-embed .simcity-mapbar button { min-height: 36px; }
      }
      #simcity-embed .simcity-zoombar,
      #simcity-embed .simcity-topbar,
-     #simcity-embed .simcity-setbar,
      #simcity-embed .simcity-mapbar,
      #simcity-embed .simcity-legend {
        transition: opacity .25s ease;
      }
      #simcity-embed.simcity-chrome-hidden .simcity-zoombar,
      #simcity-embed.simcity-chrome-hidden .simcity-topbar,
-     #simcity-embed.simcity-chrome-hidden .simcity-setbar,
      #simcity-embed.simcity-chrome-hidden .simcity-mapbar,
      #simcity-embed.simcity-chrome-hidden .simcity-legend {
        opacity: 0; pointer-events: none;
@@ -170,7 +151,6 @@ and five high-population cities, designed algorithmically using the strategies s
      @media (pointer: coarse) {
        #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-zoombar,
        #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-topbar,
-       #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-setbar,
        #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-mapbar,
        #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-legend {
          opacity: 1; pointer-events: auto;
@@ -302,7 +282,10 @@ and five high-population cities, designed algorithmically using the strategies s
        margin: 0 auto;
      }
      .single-wrap .figure > a { display: block; cursor: zoom-in; }
-     .single-wrap .figure p.caption {
+     /* The embed is raw HTML, so its caption is a figcaption and not a
+        docutils p.caption; both need the same declarations to match. */
+     .single-wrap .figure p.caption,
+     .single-wrap figure > figcaption {
        font-family: "Open Sans", sans-serif; font-size: .78em;
        line-height: 1.5; color: #555; margin: .8em auto 0; max-width: 34em;
        text-align: center;
@@ -383,11 +366,6 @@ and five high-population cities, designed algorithmically using the strategies s
          <button id="simcity-zoomin" type="button" title="Zoom in">+</button>
        </div>
        <div class="simcity-topbar">
-         <div class="simcity-modebar" id="simcity-modebar">
-           <button type="button" data-mode="vga" title="256-color VGA/MCGA tiles (8x8)">VGA</button>
-           <button type="button" data-mode="ega" class="simcity-mode-active" title="Hires EGA tiles (16x16)">EGA</button>
-           <button type="button" data-mode="mono" title="Hercules/mono tiles (16x16)">Mono</button>
-         </div>
          <div class="simcity-iconbar">
            <button id="simcity-music" class="simcity-fscreen" type="button"
                    title="Music off">&#x266B;</button>
@@ -399,24 +377,16 @@ and five high-population cities, designed algorithmically using the strategies s
        </div>
        <div class="simcity-bottomright">
          <div class="simcity-mapbar" id="simcity-mapbar">
-           <button type="button" data-layer="" class="simcity-mode-active"
-                   title="The city as built">Map</button>
            <button type="button" data-layer="landValue"
-                   title="Land value, cyan through magenta to red as the DOS map view drew it">Value</button>
+                   title="Land value, cyan through magenta to red as the DOS map view drew it">Land Value</button>
            <button type="button" data-layer="pollution"
                    title="Pollution, on the same ramp">Pollution</button>
            <button type="button" data-layer="crime"
                    title="Crime rate, on the same ramp">Crime</button>
-         </div>
-         <div class="simcity-setbar" id="simcity-setbar">
-           <button type="button" data-set="classic" class="simcity-mode-active"
-                   title="The original SimCity tiles and sprites">Classic</button>
-           <button type="button" data-set="asia" title="Ancient Asia graphics set">Ancient Asia</button>
-           <button type="button" data-set="feur" title="Future Europe graphics set">Future Europe</button>
-           <button type="button" data-set="fusa" title="Future USA graphics set">Future USA</button>
-           <button type="button" data-set="medi" title="Medieval Times graphics set">Medieval</button>
-           <button type="button" data-set="moon" title="Moon Colony graphics set">Moon Colony</button>
-           <button type="button" data-set="west" title="Wild West graphics set">Wild West</button>
+           <button type="button" data-layer="population"
+                   title="Population density of the zones, smoothed the way the engine does">Population</button>
+           <button type="button" data-layer="coverage"
+                   title="The 2x2 cells whose land value and crime are counted in the city averages">Coverage</button>
          </div>
        </div>
      </div>
@@ -436,8 +406,8 @@ and five high-population cities, designed algorithmically using the strategies s
        </label>
        <button id="simcity-reload" type="button" title="Reload the current city">Reload</button>
        <select id="simcity-disaster" class="simcity-danger" title="Enable, disable, or select Disaster">
-         <option value="auto" selected>Disasters</option>
-         <option value="off">No Disasters</option>
+         <option value="auto">Disasters</option>
+         <option value="off" selected>No Disasters</option>
          <option value="earthquake">Earthquake</option>
          <option value="fire">Fire</option>
          <option value="flood">Flood</option>
@@ -456,41 +426,47 @@ and five high-population cities, designed algorithmically using the strategies s
      <noscript>This article embeds a runnable Micropolis simulation and needs JavaScript.</noscript>
    </div>
 
-   <script type="module" src="./simcity-embed.js?v=3"></script>
+   <script type="module" src="./simcity-embed.js?v=26"></script>
 
-   <figcaption>Figure 1. Eleven algorithmically generated cities: 5 with highest score
-   (bigscore1 through 5), badvalue1 (bigscore1 with its parks pushed past the land value
-   overflow), and 5 for large population of 700k (bigpop1 through 5).</figcaption>
+   <figcaption>Figure 1. Six algorithmically generated cities: two score cities
+   (bigscore1, badscore2) and four population cities, the two highest
+   (bigpop1, bigpop2) and the two lowest (badpop3, badpop4).</figcaption>
    </figure>
 
 Citizens Demand Fewer Roads
 ---------------------------
 
-The population of a perfectly scoring city is 12-16k.  Their population level, crime rate, pollution
-and land value are perfectly balanced to sustain a 1% Tax Rate.  Their roads and rails are few and
-non-contiguous.  A perfectly scoring city is without any fire department, and ``bigscore2`` through
-``5`` have no police station.
+The population of a scoring city is about 16k.  Their population, crime rate, pollution and land
+value are perfectly balanced by the constraint solver to sustain a 1% Tax Rate.  Their roads and
+rails are sparse and fragmented.  Neither city has a fire department.
 
-=========  =====  ==========  =====  =========  ==========  ============  ===========
-city       score  population  crime  pollution  land value  unemployment  cash / year
-=========  =====  ==========  =====  =========  ==========  ============  ===========
-bigscore1  953.5  16,560      14     36         125         -94           +5
-bigscore2  940.0  18,400      22     41         124         -99           +147
-bigscore3  940.0  12,440      22     35         122         -96           +93
-bigscore4  939.0  12,400      16     30         128         -95           +86
-bigscore5  937.0  14,640      20     41         127         -98           +117
-badvalue1  935.0  16,480      64     36          73         -93           -59
-=========  =====  ==========  =====  =========  ==========  ============  ===========
+============  =====  ==========  =====  ==========  ============
+city          score  population  crime  land value  unemployment
+============  =====  ==========  =====  ==========  ============
+bigscore1_    962.5  16,640      6      126         -93
+badscore2_    855.0  16,480      66     154         -93
+============  =====  ==========  =====  ==========  ============
 
 Travel requirements of residential and industrial zones are simple.  They check their twelve
 surrounding tiles for any road or rail to decide if it should grow.  If none is there, the zone
 declines.
 
 Commercial zones require a delivery, a vehicle starts on the perimeter road and walks up to 30
-steps, arriving the moment it stands beside a developed tile. *The zone's own tiles count*, so any
-loop of track under 30 steps satisfies it.  Commercial zones are placed in the city center because
-the engine provides a *downtown bonus*, starting at +64 and falling off to a -64 penalty in the far
-corners of the map.
+steps, arriving the moment it stands beside a developed tile. *The zone's own tiles count*, and so a
+single 1x1 road satisfies it.
+
+.. figure:: /images/simcity-pinwheel.png
+   :target: /images/simcity-pinwheel.png
+   :align: center
+
+   *Figure 2. The densest packing of zones around a road tile, counter-clockwise on the left and
+   clockwise on the right.  The interlocking tessellation is outlined in red.*
+
+Commercial zones are placed in the city center because the engine provides a *downtown bonus* in the
+shape of a diamond, +64 at the mean position of all zone tiles and -64 in the far corners.  The map
+decides how much of that diamond is land, and a river through the middle leaves much of it
+unbuildable.  badpop3 and badpop4 are the two lowest population cities of Figure 1, about 200k short
+of bigpop1 and bigpop2 in our solver's runs due to their river carve-outs.
 
 The `PC SimCity manual`_ recommends rails and it is the most obvious strategy that players discover
 on their own. Roads carry traffic and emit pollution, which suppresses residential growth.  Rails
@@ -512,18 +488,17 @@ player reporting 911.2k`_.
 gifts_, which increase land value when placed, allowing for higher zone density in the areas outside
 of the *downtown bonus*.
 
-I have also experimented with optimizing for population by algorithm, and I am able to reach 700k by
-automatic code.
+I have also experimented with optimizing for population by algorithm, and I am able to exceed 700k
+by automatic code.
 
-=======  ==========  =====  ===  =====  =========  ===========
-city     population  score  tax  crime  pollution  cash / year
-=======  ==========  =====  ===  =====  =========  ===========
-bigpop1  709,405     467.0  2%   140    174        +2,206
-bigpop2  694,670     468.5  5%   175    179        +7,944
-bigpop3  688,435     458.5  5%   218    171        +7,568
-bigpop4  682,590     525.0  2%   116    168        +470
-bigpop5  670,950     461.5  3%   219    171        +4,194
-=======  ==========  =====  ===  =====  =========  ===========
+==========  ==========  =====  ===  =====  =========  ===========
+city        population  score  tax  crime  pollution  cash / year
+==========  ==========  =====  ===  =====  =========  ===========
+bigpop1_    737,560     464.5  2%   132    179        +1,438
+bigpop2_    726,230     488.0  2%   123    165        +1,461
+badpop3_    545,790     488.0  3%   123    193        +2,459
+badpop4_    540,080     504.0  3%   127    181        +2,283
+==========  ==========  =====  ===  =====  =========  ===========
 
 Larger populations are possible with
 `stacking <http://incise.org/advanced-sim-city-strategies.html>`_, which can pack several buildings
@@ -533,7 +508,7 @@ into tighter places.  Most players count it as cheating, so these cities use non
    :target: http://incise.org/advanced-sim-city-strategies.html
    :align: center
 
-   *Figure 2. Commercial stacked over partly demolished residential zones, and a minified airport
+   *Figure 3. Commercial stacked over partly demolished residential zones, and a minified airport
    created by stacking beside a power plant.*  Images: `Advanced SimCity Strategies`_.
 
 Citizens Demand More Housing
@@ -553,7 +528,7 @@ Score is calculated in two stages, the first uses seven penalty terms:
    :target: /images/simcity-score-terms.svg
    :align: center
 
-   *Figure 3. The seven scoring terms. Six are bounded at zero and can only subtract, and traffic
+   *Figure 4. The seven scoring terms. Six are bounded at zero and can only subtract, and traffic
    can be as high as 576. Unemployment has no lower bound, a negative value raises score.*
 
 Six out of seven terms are bounded at zero. However, unemployment is unbounded::
@@ -570,13 +545,13 @@ The second stage of score calculation is reduction by nine more penalties:
    :target: /images/simcity-score-stage2.svg
    :align: center
 
-   *Figure 4. Each penalty applies to what the one above it left, so the same factor is worth less
+   *Figure 5. Each penalty applies to what the one above it left, so the same factor is worth less
    further down the list. The right-hand column is what each costs a city scoring 940.*
 
 The first three are penalties for failing to build a special zone. Surpassing 500 residents demands
 a stadium, 100 commercial an airport and 70 industrial a seaport. Where a stadium is placed does not
-matter to score, having no traffic or pollution. However, Airports and Seaports do reduce overall
-score, because of their high-density pollution and so they are not built.
+matter, having no traffic or pollution.  Airports and seaports are built only when the penalty
+requires them, and placed away from residential zones so their pollution does not reach residents.
 
 Citizens Demand Fountains
 -------------------------
@@ -602,7 +577,7 @@ tile id  tile                 land value  counted
 840      park fountain        **no**      **yes**
 =======  ===================  ==========  =======
 
-*Figure 5. A 2x2 square is counted only when it contains tile ID 64 or greater, while land value is
+*Figure 6. A 2x2 square is counted only when it contains tile ID 64 or greater, while land value is
 credited only from tile IDs below 44.  The park building tool has a one in five chance to draw a
 fountain, ID 840. Placing fountains lower total crime penalty.*
 
@@ -610,8 +585,18 @@ Park Overflow
 -------------
 
 Many guides recommend parks to reduce or absorb pollution, but they do not reduce pollution at
-all in Micropolis_.  However, pollution reduces land value, and land value drives crime, so parks
-lower crime indirectly by raising the land value around them.
+all.  However, pollution reduces land value, and land value drives crime, so parks lower crime
+indirectly by raising the land value around them.
+
+.. figure:: /images/snes-pollution.png
+   :target: /images/snes-pollution.png
+   :align: center
+   :width: 542px
+
+   *Figure 7. The Super Nintendo edition's pollution advice.  Pollution lowers land value, low land
+   value raises crime, and the manual's remedy is industry spacing rather than parks.  Industrial
+   zones grow no matter how polluted, so we run them along the map edges with a park DMZ between
+   them and the rest, outside the diamond-shaped downtown bonus.*
 
 Water, park and tree tiles all raise land value and the engine counts them in 4x4 blocks of fifteen
 points per tile.  `smoothTerrain() in scan.cpp`_ then adds a quarter of the four neighboring blocks
@@ -622,7 +607,7 @@ to a smaller value.
    :target: /images/simcity-park-overflow.svg
    :align: center
 
-   *Figure 6. Number of Water, park or tree tiles in a 4x4 block against the land value it credits.
+   *Figure 8. Number of Water, park or tree tiles in a 4x4 block against the land value it credits.
    Exactly 1/2 of the tiles (8) is the optimal value of greenery. At 9 of 16 tiles, it is in
    danger of driving down land value when summed with its neighbors.*
 
@@ -630,8 +615,8 @@ The `PC SimCity manual`_ declares that "Parks, like forests and water, raise the
 surrounding zones".  However, **too many parks or trees can push down land value and increase
 crime.**
 
-``badvalue1`` above, demonstrates a copy of ``bigscore1`` with park overflows induced. The same city
-with more parks has lower land value and higher crime.
+``badscore2`` is a copy of ``bigscore1`` with its parks pushed past the land value overflow: more
+parks give lower land value and higher crime.
 
 Citizens Demand More Industries
 -------------------------------
@@ -677,7 +662,14 @@ population.  I think in 2026 it would be difficult to find a proponent for the h
 population shortages that all three of these models suggest optimizing towards.
 
 .. _`Advanced SimCity Strategies`: http://incise.org/advanced-sim-city-strategies.html
+.. _badpop3: cities/badpop3.cty
+.. _badpop4: cities/badpop4.cty
+.. _badscore2: cities/badscore2.cty
+.. _bigpop1: cities/bigpop1.cty
+.. _bigpop2: cities/bigpop2.cty
+.. _bigscore1: cities/bigscore1.cty
 .. _`Counterintuitive Behavior of Social Systems`: https://ocw.mit.edu/courses/15-988-system-dynamics-self-study-fall-1998-spring-1999/65cdf0faf132dec7ec75e91f9651b31f_behavior.pdf
+.. _CP-SAT: https://developers.google.com/optimization/cp/cp_solver
 .. _`Don Hopkins`: https://donhopkins.medium.com/
 .. _gifts: https://gamefaqs.gamespot.com/snes/588657-simcity/faqs/68878#section2
 .. _gym-city: https://github.com/smearle/gym-city

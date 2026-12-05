@@ -2,157 +2,23 @@
 // page and draws it with the original DOS tile art onto a canvas.
 "use strict";
 
-import initModule from "./micropolisengine.js?v=3";
+import initModule from "./micropolisengine.js?v=4";
 
-// Art is a <set>_<mode> pair of PNGs in gfx/. Tile size is a property of the
-// mode; all sets share the same tile order, so a set swap is a pure art swap.
-const MODES = {
-  vga:  { tileW: 8,  tileH: 8  },
-  ega:  { tileW: 16, tileH: 16 },
-  mono: { tileW: 16, tileH: 16 },
-};
+// The embed ships one graphics pair: the original SimCity tiles and sprites at
+// EGA resolution, 16x16.  There is no other art and no control to change it.
+const TILE_W = 16;
+const TILE_H = 16;
+const TILES_ATLAS = "./gfx/classic_ega_tiles.png";
+const SPRITES_ATLAS = "./gfx/classic_ega_sprites.png";
 
-// Graphics set key -> selector button label.
-const SETS = {
-  classic: "Classic",
-  asia:    "Ancient Asia",
-  feur:    "Future Europe",
-  fusa:    "Future USA",
-  medi:    "Medieval Times",
-  moon:    "Moon Colony",
-  west:    "Wild West",
-};
-
-// Sprite sheet geometry per pair, in type order: {t: type, w/h: frame size,
-// n: frame count}. Static, so it ships inline rather than as 21 fetches.
-const SPRITES = {
-  classic_vga: [
-    { t: 1, w: 16, h: 16, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 29, h: 29, n: 8 }, { t: 4, w: 32, h: 32, n: 8 },
-    { t: 5, w: 32, h: 32, n: 18 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 24, h: 24, n: 5 },
-  ],
-  asia_vga: [
-    { t: 1, w: 17, h: 17, n: 8 }, { t: 2, w: 31, h: 26, n: 8 },
-    { t: 3, w: 30, h: 30, n: 8 }, { t: 4, w: 32, h: 30, n: 8 },
-    { t: 5, w: 32, h: 32, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 5 },
-  ],
-  feur_vga: [
-    { t: 1, w: 16, h: 16, n: 5 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 32, h: 32, n: 8 }, { t: 4, w: 32, h: 32, n: 8 },
-    { t: 5, w: 40, h: 40, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 5 },
-  ],
-  fusa_vga: [
-    { t: 1, w: 16, h: 16, n: 4 }, { t: 2, w: 31, h: 26, n: 8 },
-    { t: 3, w: 28, h: 28, n: 8 }, { t: 4, w: 31, h: 29, n: 8 },
-    { t: 5, w: 40, h: 40, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 5 },
-  ],
-  medi_vga: [
-    { t: 1, w: 17, h: 17, n: 8 }, { t: 2, w: 34, h: 28, n: 8 },
-    { t: 3, w: 28, h: 28, n: 8 }, { t: 4, w: 33, h: 33, n: 8 },
-    { t: 5, w: 40, h: 40, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 5 },
-  ],
-  moon_vga: [
-    { t: 1, w: 16, h: 16, n: 4 }, { t: 2, w: 31, h: 26, n: 8 },
-    { t: 3, w: 28, h: 28, n: 8 }, { t: 4, w: 31, h: 29, n: 8 },
-    { t: 5, w: 40, h: 40, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 5 },
-  ],
-  west_vga: [
-    { t: 1, w: 18, h: 18, n: 8 }, { t: 2, w: 30, h: 30, n: 8 },
-    { t: 3, w: 33, h: 28, n: 8 }, { t: 4, w: 33, h: 33, n: 8 },
-    { t: 5, w: 41, h: 41, n: 16 }, { t: 6, w: 32, h: 40, n: 3 },
-    { t: 7, w: 30, h: 30, n: 6 },
-  ],
-  classic_ega: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 18 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-  asia_ega: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  feur_ega: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  fusa_ega: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-  medi_ega: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  moon_ega: [
-    { t: 1, w: 30, h: 30, n: 4 }, { t: 2, w: 30, h: 30, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 4 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-  west_ega: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 48, h: 48, n: 8 },
-    { t: 3, w: 32, h: 32, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  classic_mono: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 18 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 4 },
-  ],
-  asia_mono: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-  feur_mono: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  fusa_mono: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  medi_mono: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-  moon_mono: [
-    { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
-    { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 4 },
-    { t: 7, w: 48, h: 48, n: 5 },
-  ],
-  west_mono: [
-    { t: 1, w: 32, h: 32, n: 8 }, { t: 2, w: 48, h: 48, n: 8 },
-    { t: 3, w: 32, h: 32, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
-    { t: 5, w: 48, h: 48, n: 16 }, { t: 6, w: 48, h: 48, n: 3 },
-    { t: 7, w: 48, h: 48, n: 6 },
-  ],
-};
+// Sprite sheet geometry, in type order: {t: type, w/h: frame size, n: frame
+// count}. Static, so it ships inline rather than as a fetch.
+const SPRITE_TABLE = [
+  { t: 1, w: 32, h: 32, n: 4 }, { t: 2, w: 32, h: 32, n: 8 },
+  { t: 3, w: 48, h: 48, n: 8 }, { t: 4, w: 48, h: 48, n: 8 },
+  { t: 5, w: 48, h: 48, n: 18 }, { t: 6, w: 48, h: 48, n: 3 },
+  { t: 7, w: 48, h: 48, n: 6 },
+];
 const ENGINE_PX_PER_TILE = 16;
 const TILES_X = 32;
 const WORLD_W = 120;
@@ -242,17 +108,18 @@ const DISASTER_ACTIONS = {
   meltdown: "makeMeltdown", firebombs: "makeFireBombs",
 };
 
-// The published set: five cities built to maximise the game's own score, then
-// the best of them with its parks pushed past the land-value Byte overflow
-// (badvalue1), then five built to maximise population, each half ranked
-// best-first by its own twelve-seed verify.  There is no honest joint ranking
-// of a 930-point village against a half-million-person megalopolis, so the
-// two halves are named rather than merged into one numbering.
+// The published set: the high-score city, the parks and fountains solved for
+// the score's floor (badscore2), and four built to maximise population: the
+// two highest and the two lowest.  There is no honest joint ranking of a
+// low-scoring village against a half-million-person megalopolis, so the two
+// halves are named rather than merged into one numbering.
 const CITIES = [
   "bigscore1.cty",
-  "badvalue1.cty",
-  ...Array.from({ length: 4 }, (_, i) => `bigscore${i + 2}.cty`),
-  ...Array.from({ length: 5 }, (_, i) => `bigpop${i + 1}.cty`),
+  "badscore2.cty",
+  "bigpop1.cty",
+  "bigpop2.cty",
+  "badpop3.cty",
+  "badpop4.cty",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -292,7 +159,7 @@ const engine = await initModule({
   print: () => {},
   printErr: (e) => console.warn(e),
   setStatus: setStatus,
-  locateFile: (f) => "./" + f + "?v=3",
+  locateFile: (f) => "./" + f + "?v=4",
 });
 
 const messages = [];
@@ -567,23 +434,15 @@ function bottomBarParts(c) {
 
 // ---- rendering -------------------------------------------------------------
 
-// EGA is the default pair.  Its tiles are 16x16 against VGA's 8x8, so the
-// offscreen map canvas is 1920x1600 rather than 960x800 and the whole map
-// fits the column at half the zoom -- see fitZoom() below, which is what the
-// camera floor is for.  The mode buttons in index.rst mark the same default
-// so the bar does not flash the wrong one before this file runs.
-let currentMode = "ega";
-let currentSet = "classic";
-let currentLayer = "";      // "" (city), "landValue", "pollution" or "crime"
-let sheet = null;           // current pair's tile atlas Image
-let spriteSheet = null;     // current pair's sprite sheet Image
-let spriteRows = null;      // current pair's frame rects (type -> row)
-let TILE_W = MODES[currentMode].tileW;
-let TILE_H = MODES[currentMode].tileH;
+// The tiles are 16x16, so the offscreen map canvas is 1920x1600 and the whole
+// map fits the column at half the zoom of an 8x8 set -- see fitZoom() below,
+// which is what the camera floor is for.
+let currentLayer = "";      // "", "landValue", "pollution", "crime",
+                            // "population" or "coverage"
+let sheet = null;           // tile atlas Image
+let spriteSheet = null;     // sprite sheet Image
+let spriteRows = null;      // frame rects (type -> row)
 let scale = 1;
-
-// Per-pair asset cache, keyed "<set>_<mode>": fetched on first selection.
-const artCache = {};
 
 // Frame rects: one row per sprite type in type order, that type's frames left
 // to right, each row as tall as its own type.
@@ -597,39 +456,25 @@ function spriteSheetRows(table) {
   return rows;
 }
 
-async function loadArt(set, mode) {
-  const key = `${set}_${mode}`;
-  if (!SPRITES[key] || !MODES[mode] || !SETS[set]) return;
-  if (!artCache[key]) {
-    const tiles = new Image();
-    const sprites = new Image();
-    tiles.src = `./gfx/${key}_tiles.png`;
-    sprites.src = `./gfx/${key}_sprites.png`;
-    // Cache only once both decode, so a failure leaves no half-built entry.
-    await Promise.all([tiles.decode(), sprites.decode()]);
-    artCache[key] = { atlas: tiles, sprites, rows: spriteSheetRows(SPRITES[key]) };
-  }
-  const entry = artCache[key];
-  currentSet = set;
-  currentMode = mode;
-  sheet = entry.atlas;
-  spriteSheet = entry.sprites;
-  spriteRows = entry.rows;
-  TILE_W = MODES[mode].tileW;
-  TILE_H = MODES[mode].tileH;
-  mapCanvas.width = WORLD_W * TILE_W;
-  mapCanvas.height = WORLD_H * TILE_H;
+async function loadArt() {
+  const tiles = new Image();
+  const sprites = new Image();
+  tiles.src = TILES_ATLAS;
+  sprites.src = SPRITES_ATLAS;
+  await Promise.all([tiles.decode(), sprites.decode()]);
+  sheet = tiles;
+  spriteSheet = sprites;
+  spriteRows = spriteSheetRows(SPRITE_TABLE);
 }
 
 // Camera. `zoom` is apparent magnification and viewX/viewY are the map offset
 // in CSS pixels.  The floor is NOT 1: the fitted canvas is drawn at native size
-// and CSS-fitted to the column, so showing the whole map is 0.36x on a 350px
-// phone in VGA and 0.18x in EGA.  Treating 1 as the floor hid that entire
-// range -- one press of + went from the whole city straight to 1.25x, a jump of
-// 3.4x in VGA and 6.9x in EGA, with nothing in between.  The floor is fitZoom()
-// instead, and the rungs are multiplicative so every press is the same visual
-// step wherever you are.  Fitted, the canvas keeps its natural size; zoomed, it
-// is a fixed viewport onto a sub-rect.
+// and CSS-fitted to the column, so showing the whole map is 0.18x in EGA on a
+// 350px phone.  Treating 1 as the floor hid that entire range -- one press of
+// + went from the whole city straight to 1.25x, a jump of 6.9x, with nothing in
+// between.  The floor is fitZoom() instead, and the rungs are multiplicative so
+// every press is the same visual step wherever you are.  Fitted, the canvas
+// keeps its natural size; zoomed, it is a fixed viewport onto a sub-rect.
 const ZOOM_STEP = 1.25;
 let zoom = 0;            // below any fitZoom(), so the first layout is fitted
 let viewX = 0;
@@ -745,21 +590,110 @@ const mapCtx = mapCanvas.getContext("2d");
 mapCanvas.width = WORLD_W * TILE_W;
 mapCanvas.height = WORLD_H * TILE_H;
 
-// Overlay fill: a 1-px checkerboard, two pixels of a 2x2 tile with the second
-// offset one column, so the terrain reads through the colour as a dither
-// rather than an opaque wash.  The pattern is anchored to the map canvas, not
-// the screen, so the checker stays registered to the tiles while panning and
-// scales with them.
+// Overlay fill: a 3x3 dither, two pixels drawn and one skipped per row, the
+// skipped column stepping one to the right on every row.  Three rows are what
+// it takes to use all three phases: with two, one column is skipped by neither
+// row and comes out as a solid vertical bar.  The gaps therefore run as a
+// diagonal stripe, two thirds of the cell takes the colour, and the terrain
+// reads through the gaps rather than washing out under an opaque fill.  The
+// pattern is anchored to the map canvas, not the screen, so the dither stays
+// registered to the tiles while panning and scales with them.
 const LAYER_DITHER = LAYER_COLORS.map((colour) => {
   const dither = document.createElement("canvas");
-  dither.width = 2;
-  dither.height = 2;
+  dither.width = 3;
+  dither.height = 3;
   const ditherCtx = dither.getContext("2d");
   ditherCtx.fillStyle = colour;
-  ditherCtx.fillRect(0, 0, 1, 1);
-  ditherCtx.fillRect(1, 1, 1, 1);
+  for (let y = 0; y < 3; y++) {
+    for (let x = 1; x < 3; x++) {
+      ditherCtx.fillRect((y + x) % 3, y, 1, 1);
+    }
+  }
   return mapCtx.createPattern(dither, "repeat");
 });
+
+// Population density is the one map the view needs that the engine does not
+// expose as a buffer, so it is rebuilt from the zone-center tiles.  A center's
+// getPopulationDensity() value is scaled by 8 and capped, then averaged with
+// the four neighbours three times and doubled.  These are the tile IDs on
+// that path; keep them in step with the engine.
+const ZONE_CENTER_BIT = 0x0400;
+const FREE_ZONE_TILE = 244;
+const HOUSE_FIRST = 249;
+const HOUSE_LAST = 260;
+const RESIDENTIAL_CENTER = 265;
+const COMMERCIAL_START = 423;
+const COMMERCIAL_CENTER = 436;
+const INDUSTRIAL_START = 612;
+const INDUSTRIAL_CENTER = 625;
+const PORT_START = 693;
+
+function zoneDensity(map, x, y, tile) {
+  if (tile === FREE_ZONE_TILE) {
+    let houses = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || nx >= WORLD_W || ny < 0 || ny >= WORLD_H) continue;
+        const neighbour = map[nx * WORLD_H + ny] & 1023;
+        if (neighbour >= HOUSE_FIRST && neighbour <= HOUSE_LAST) houses++;
+      }
+    }
+    return houses;
+  }
+  if (tile < COMMERCIAL_START) {
+    return ((((tile - RESIDENTIAL_CENTER) / 9) | 0) % 4) * 8 + 16;
+  }
+  if (tile < INDUSTRIAL_START) {
+    return (((((tile - COMMERCIAL_CENTER) / 9) | 0) % 5) + 1) * 8;
+  }
+  if (tile < PORT_START) {
+    return (((((tile - INDUSTRIAL_CENTER) / 9) | 0) % 4) + 1) * 8;
+  }
+  return 0;
+}
+
+let densityCache = { serial: -1, values: null };
+
+function populationDensity() {
+  if (densityCache.serial === m.mapSerial) return densityCache.values;
+  const map = mapView();
+  const cw = m.getMapClusterWidth();
+  const ch = m.getMapClusterHeight();
+  let cells = new Uint8Array(cw * ch);
+  for (let x = 0; x < WORLD_W; x++) {
+    for (let y = 0; y < WORLD_H; y++) {
+      const value = map[x * WORLD_H + y];
+      if (!(value & ZONE_CENTER_BIT)) continue;
+      cells[((x >> 1) * ch) + (y >> 1)] =
+        Math.min(zoneDensity(map, x, y, value & 1023) * 8, 254);
+    }
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    const smooth = new Uint8Array(cw * ch);
+    for (let x = 0; x < cw; x++) {
+      for (let y = 0; y < ch; y++) {
+        let sum = cells[x * ch + y];
+        if (x > 0) sum += cells[(x - 1) * ch + y];
+        if (x < cw - 1) sum += cells[(x + 1) * ch + y];
+        if (y > 0) sum += cells[x * ch + y - 1];
+        if (y < ch - 1) sum += cells[x * ch + y + 1];
+        smooth[x * ch + y] = Math.min(255, sum >> 2);
+      }
+    }
+    cells = smooth;
+  }
+  for (let i = 0; i < cells.length; i++) cells[i] *= 2;
+  densityCache = { serial: m.mapSerial, values: cells };
+  return cells;
+}
+
+function layerValues(layer) {
+  if (layer === "population") return populationDensity();
+  if (layer === "coverage") return clusterView(m.getLandValueMapAddress());
+  return clusterView(m[LAYER_ADDRESS[layer]]());
+}
 
 function draw(map) {
   // Fitted draws at native size and lets CSS do the fitting, so the drawing
@@ -780,19 +714,34 @@ function draw(map) {
     }
   }
   if (currentLayer) {
-    const values = clusterView(m[LAYER_ADDRESS[currentLayer]]());
+    const coverage = currentLayer === "coverage";
+    const values = layerValues(currentLayer);
     const cs = m.getMapClusterSize();
     const cw = m.getMapClusterWidth();
     const ch = m.getMapClusterHeight();
     const cx1 = Math.min(cw, Math.ceil(x1 / cs));
     const cy1 = Math.min(ch, Math.ceil(y1 / cs));
+    if (coverage) {
+      mapCtx.fillStyle = "rgba(255, 255, 255, .14)";
+      mapCtx.strokeStyle = "rgba(255, 255, 255, .55)";
+      mapCtx.lineWidth = 1;
+    }
     for (let cy = Math.max(0, Math.floor(y0 / cs)); cy < cy1; cy++) {
       for (let cx = Math.max(0, Math.floor(x0 / cs)); cx < cx1; cx++) {
         const v = values[cx * ch + cy];
         if (!v) continue;              // nothing there: the city shows through
-        mapCtx.fillStyle = LAYER_DITHER[Math.min(
-          LAYER_DITHER.length - 1, (v / LAYER_BAND) | 0)];
-        mapCtx.fillRect(cx * cs * TILE_W, cy * cs * TILE_H, cs * TILE_W, cs * TILE_H);
+        const px = cx * cs * TILE_W;
+        const py = cy * cs * TILE_H;
+        const pw = cs * TILE_W;
+        const ph = cs * TILE_H;
+        if (coverage) {
+          mapCtx.fillRect(px, py, pw, ph);
+          mapCtx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+        } else {
+          mapCtx.fillStyle = LAYER_DITHER[Math.min(
+            LAYER_DITHER.length - 1, (v / LAYER_BAND) | 0)];
+          mapCtx.fillRect(px, py, pw, ph);
+        }
       }
     }
   }
@@ -816,8 +765,8 @@ const SPRITE_OFFSETS = {
 };
 
 // Sprite x/y are in the engine's 16-px/tile space, so they go through the same
-// world-tile transform as map tiles; frame sizes are already in the current
-// mode's pixel space and only need the display scale.
+// world-tile transform as map tiles; frame sizes are already in the tiles' own
+// pixel space and only need the display scale.
 function drawSprites(sprites) {
   if (!spriteSheet || !spriteRows) return;
   // The same scale draw() uses, and for the same reason: fitted draws at
@@ -1123,7 +1072,13 @@ const fetched = new Set();
 
 async function ensureCity(name) {
   if (fetched.has(name)) return;
-  const res = await fetch("./cities/" + name);
+  // no-cache means "revalidate before use", not "skip the cache": the
+  // browser sends If-None-Match/If-Modified-Since from the copy it holds and
+  // only the body comes down again when the file actually changed.  Without
+  // it a replaced .cty keeps playing from a stale cache after a deploy, which
+  // is indistinguishable from a solve that made no progress.  A server that
+  // sends no validator degrades to a plain GET, which is correct too.
+  const res = await fetch("./cities/" + name, { cache: "no-cache" });
   // fetch only rejects on a transport error; a 404 would otherwise be handed
   // to the engine as an error page's worth of bytes.
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -1173,10 +1128,13 @@ async function loadCityAt(i) {
     // paints a land value map one half-step from its fixed point and climbs for
     // the next few cycles.  Two scans reach the fixed point before the first
     // paint, so the overlay shows what the DOS game shows after a few seconds
-    // rather than a diamond that grows as time advances.
+    // rather than a diamond that grows as time advances.  Crime was built from
+    // the terrain-free first pass, so recompute it now rather than waiting for
+    // the simulation's crime phase, thirteen ticks later.
     if (typeof m.pollutionTerrainLandValueScan === "function") {
       m.pollutionTerrainLandValueScan();
       m.pollutionTerrainLandValueScan();
+      if (typeof m.crimeScan === "function") m.crimeScan();
     }
     disasterSel.value = disasterPref;
     // Zoom and pan are kept across reloads.
@@ -1223,8 +1181,11 @@ holdRepeat($("simcity-taxup"), () => setTax(taxRate + 1));
 const disasterSel = $("simcity-disaster");
 
 // The persistent choice, independent of a one-shot disaster passing through
-// the select; reapplied by loadCityAt().
-let disasterPref = "auto";
+// the select; reapplied by loadCityAt().  Off is the default because every
+// city in this list is a finished, measured city: the numbers beside it are
+// twenty years with disasters off, and a fire started in the reader's tab
+// would rub out the very thing the page is about.  The select turns them on.
+let disasterPref = "off";
 
 disasterSel.addEventListener("change", () => {
   const v = disasterSel.value;
@@ -1250,82 +1211,17 @@ disasterSel.addEventListener("change", () => {
   }
 });
 
-// ---- graphics mode / set switch ---------------------------------------------
-//
-// Two single-select button rows, read from the markup (data-mode / data-set);
-// a bar missing from the markup simply yields no buttons.
-
-const modeBar = $("simcity-modebar");
-const modeButtons = modeBar ? [...modeBar.querySelectorAll("button")] : [];
-const setBar = $("simcity-setbar");
-const setButtons = setBar ? [...setBar.querySelectorAll("button")] : [];
-
-function updateModeButtons() {
-  for (const btn of modeButtons) {
-    btn.classList.toggle("simcity-mode-active", btn.dataset.mode === currentMode);
-  }
-  for (const btn of setButtons) {
-    btn.classList.toggle("simcity-mode-active", btn.dataset.set === currentSet);
-  }
-}
-
-async function switchArt(set, mode) {
-  if (set === currentSet && mode === currentMode) return;
-  if (!SETS[set] || !MODES[mode]) return;
-  // A mode change swaps the tile size under the camera: 8px for VGA, 16 for
-  // EGA and mono.  Carrying zoom across therefore halves or doubles how much
-  // city is on screen, and carrying viewX/viewY -- which are the TOP-LEFT of
-  // the viewport -- pins that change to the corner instead of to what the
-  // reader was looking at.  Capture the two things that should survive: how
-  // many tiles are across, and which tile is in the middle.
-  const oldS = scale * zoom;
-  const framing = !isFitted() ? {
-    tilesAcross: viewport.w / (TILE_W * oldS),
-    centreX: (viewX + viewport.w / 2) / (TILE_W * oldS),
-    centreY: (viewY + viewport.h / 2) / (TILE_H * oldS),
-  } : null;
-  try {
-    await loadArt(set, mode);
-  } catch (err) {
-    // Leave the current art selected and say so, rather than dead-button.
-    console.error(`simcity: gfx/${set}_${mode}_*.png failed to load`, err);
-    announce(`Could not load the ${SETS[set]} ${mode.toUpperCase()} art.`, true);
-    updateBars();
-    updateModeButtons();
-    return;
-  }
-  updateModeButtons();
-  resizeCanvas();          // settles `scale` for the new tile size
-  if (framing) {
-    // Same idea as openingZoom(): solve for the zoom that puts the same number
-    // of tiles across, then re-centre on the same tile rather than the same
-    // corner.  Clamping can stop it landing exactly, which is why the pan is
-    // recomputed from the zoom actually used.
-    zoom = Math.max(fitZoom(), Math.min(zoomCeiling(),
-        viewport.w / (framing.tilesAcross * TILE_W * scale)));
-    updateZoomClasses();
-    resizeCanvas();        // viewport depends on whether zoom is still 1
-    const newS = scale * zoom;
-    viewX = framing.centreX * TILE_W * newS - viewport.w / 2;
-    viewY = framing.centreY * TILE_H * newS - viewport.h / 2;
-    clampView();
-  }
-  frame();
-}
-
-for (const btn of modeButtons) {
-  btn.addEventListener("click", () => switchArt(currentSet, btn.dataset.mode));
-}
-for (const btn of setButtons) {
-  btn.addEventListener("click", () => switchArt(btn.dataset.set, currentMode));
-}
-
 // ---- map overlays -----------------------------------------------------------
 //
 // One overlay at a time, painted over the city; cells reading zero (the
 // engine's "not graded here") are left transparent so the city shows through.
-// The engine repaints the three maps on its own schedule, so the overlay is
-// rebuilt from the buffers on the next animation frame rather than cached.
+// Land value, pollution and crime are the engine's own maps; population is
+// rebuilt from the tiles, and coverage is land value flattened, so it marks
+// the cells whose values enter the two city averages.  The buttons are
+// toggles, so pressing the one already lit puts the city back: an unset button
+// is the plain map view.  The engine repaints its maps on its own schedule,
+// so the overlay is rebuilt from the buffers on the next animation frame
+// rather than cached.
 
 const mapBar = $("simcity-mapbar");
 const mapButtons = mapBar ? [...mapBar.querySelectorAll("button")] : [];
@@ -1341,13 +1237,15 @@ if (legendSteps) {
 }
 
 function setLayer(layer) {
-  if (layer === currentLayer) return;
-  currentLayer = layer;
+  const next = layer === currentLayer ? "" : layer;
+  currentLayer = next;
   for (const btn of mapButtons) {
     btn.classList.toggle("simcity-mode-active",
-                         (btn.dataset.layer || "") === currentLayer);
+                         !!next && btn.dataset.layer === next);
   }
-  if (legend) legend.classList.toggle("simcity-legend-on", !!currentLayer);
+  if (legend) {
+    legend.classList.toggle("simcity-legend-on", !!next && next !== "coverage");
+  }
   if (sheet) draw(mapView());
 }
 
@@ -1367,7 +1265,7 @@ for (const btn of mapButtons) {
 // any touch brings them back.  The CSS carries the same split.
 const CHROME_IDLE_MS = 2000;
 const CONTROL_SELECTOR =
-  ".simcity-zoombar, .simcity-topbar, .simcity-setbar, .simcity-mapbar";
+  ".simcity-zoombar, .simcity-topbar, .simcity-mapbar";
 const finePointer = !window.matchMedia ||
   window.matchMedia("(pointer: fine)").matches;
 let chromeTimer = 0;
@@ -1710,14 +1608,13 @@ window.addEventListener("keydown", (e) => {
 // viewportWidth / (TILE_W * scale * zoom), so a constant zoom shows a
 // different amount of city on every screen: at 2.5 a 660px article column got
 // 33 tiles and a 350px phone got 17.  Solving for the zoom that yields
-// OPENING_TILES makes both land on the same view.
-const OPENING_TILES = 30;
+// OPENING_TILES makes both land on the same view.  One step wider than the
+// original 30-tile opening starts the reader further out.
+const OPENING_TILES = 30 * ZOOM_STEP;
 
 function openingZoom() {
   const w = $("simcity-screen").clientWidth || window.innerWidth;
-  // scale is whatever the last resizeCanvas() settled on, and TILE_W changes
-  // with the graphics mode (8 for VGA, 16 for EGA and mono), so both are read
-  // rather than assumed.
+  // scale is whatever the last resizeCanvas() settled on.
   const z = w / (OPENING_TILES * TILE_W * scale);
   return Math.max(fitZoom(), Math.min(zoomCeiling(), z));
 }
@@ -1764,8 +1661,7 @@ $("simcity-cityname").textContent = cityName();
 paintTax();
 
 try {
-  await loadArt(currentSet, currentMode);
-  updateModeButtons();
+  await loadArt();
   updateSoundButton();
   updateMusicButton();
   // From the sim speed, not the markup: a cached page can carry a stale value.

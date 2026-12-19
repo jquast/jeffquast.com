@@ -2,7 +2,7 @@
 // page and draws it with the original DOS tile art onto a canvas.
 "use strict";
 
-import initModule from "./micropolisengine.js?v=4";
+import initModule from "./micropolisengine.js?v=6";
 
 // The embed ships one graphics pair: the original SimCity tiles and sprites at
 // EGA resolution, 16x16.  There is no other art and no control to change it.
@@ -10,6 +10,12 @@ const TILE_W = 16;
 const TILE_H = 16;
 const TILES_ATLAS = "./gfx/classic_ega_tiles.png";
 const SPRITES_ATLAS = "./gfx/classic_ega_sprites.png";
+
+// Map word flags (tool.h): ZONEBIT marks a zone centre, PWRBIT its power. The
+// lightning bolt sits at LIGHTNINGBOLT in the same tile atlas.
+const ZONEBIT = 0x0400;
+const PWRBIT = 0x8000;
+const LIGHTNINGBOLT = 827;
 
 // Sprite sheet geometry, in type order: {t: type, w/h: frame size, n: frame
 // count}. Static, so it ships inline rather than as a fetch.
@@ -108,18 +114,20 @@ const DISASTER_ACTIONS = {
   meltdown: "makeMeltdown", firebombs: "makeFireBombs",
 };
 
-// The published set: the high-score city, the parks and fountains solved for
-// the score's floor (badscore2), and four built to maximise population: the
-// two highest and the two lowest.  There is no honest joint ranking of a
-// low-scoring village against a half-million-person megalopolis, so the two
-// halves are named rather than merged into one numbering.
+// The published set, numbered in the order the article shows them: four
+// built to maximise population, the two highest (bigpop1, bigpop2) and the
+// two lowest (badpop3, badpop4), then the high-score city and the parks and
+// fountains solved for the score's floor (bigscore5, badscore6).  There is
+// no honest joint ranking of a low-scoring village against a half-million
+// person megalopolis, so the two halves keep their own meanings while the
+// displayed sequence is the article's.
 const CITIES = [
-  "bigscore1.cty",
-  "badscore2.cty",
   "bigpop1.cty",
   "bigpop2.cty",
   "badpop3.cty",
   "badpop4.cty",
+  "bigscore5.cty",
+  "badscore6.cty",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -159,7 +167,7 @@ const engine = await initModule({
   print: () => {},
   printErr: (e) => console.warn(e),
   setStatus: setStatus,
-  locateFile: (f) => "./" + f + "?v=4",
+  locateFile: (f) => "./" + f + "?v=6",
 });
 
 const messages = [];
@@ -188,6 +196,7 @@ const engineCallback = new engine.JSCallback({
   didntLoadCity: noop, didntSaveCity: noop, makeSound: onEngineSound, newGame: noop,
   saveCityAs: noop, sendMessage: (e, ud, msg) => {
     announce(MESSAGE_TEXTS[msg] || "City message #" + msg);
+    onEngineMessage(msg);
   },
   showBudgetAndWait: noop, showZoneStatus: noop,
   simulateRobots: noop, simulateChurch: noop, startGame: noop,
@@ -230,17 +239,20 @@ function clusterView(addr) {
 // effects for a tenth of that, and the container is decoded, but their sample
 // encoding is not solved -- see AUDIO.md in the micropolis repo.
 
-// Only the sounds the engine can actually raise.  Micropolis defines
-// doMakeSound(), the whole message-driven path, and never calls it, so every
-// makeSound() in message.cpp -- Siren included -- is unreachable.  These five
-// are the live call sites in sprite.cpp and micropolis.cpp.
+// The live call sites in sprite.cpp, micropolis.cpp and tool.cpp.  The names
+// with a hyphen are what tool.cpp passes when a bulldozed building explodes.
 const SOUND_FILES = {
   HeavyTraffic: "copter.wav",     // the helicopter passing over
   FogHornLow: "tootit.wav",       // the ship
   HonkHonkLow: "honk.wav",        // also the ship
+  HonkHonkMed: "honk.wav",
+  HonkHonkHigh: "honk.wav",
   Monster: "mango.wav",           // reachable from the disaster menu
+  Siren: "police.wav",            // see onEngineMessage() below
   ExplosionHigh: "explode.wav",
   ExplosionLow: "explode.wav",
+  "Explosion-High": "explode.wav",
+  "Explosion-Low": "explode.wav",
 };
 
 let audioCtx = null;
@@ -284,7 +296,7 @@ function decode(file) {
   return decoded[file];
 }
 
-function onEngineSound(micropolis, callbackVal, channel, sound, x, y) {
+function playSound(sound) {
   if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
   const file = SOUND_FILES[sound];
   if (!file || playing[file] || !soundData[file]) return;
@@ -305,6 +317,51 @@ function onEngineSound(micropolis, callbackVal, channel, sound, x, y) {
     src.onended = () => { playing[file] = null; };
     src.start();
   }).catch(() => {});
+}
+
+function onEngineSound(micropolis, callbackVal, channel, sound, x, y) {
+  playSound(sound);
+}
+
+// Micropolis::sendMessage() never calls doMakeSound(), so the message-driven
+// half of the sound set is dead in the engine.  Re-create that switch here:
+// the engine still reports the message index, so nothing has to be rebuilt.
+// Explosions are left to the live sprite/tool paths so they do not double up.
+const MESSAGE_SOUNDS = {
+  11: "Siren",    // high crime
+  12: "honk",     // traffic jams
+  20: "Siren",    // fire reported
+  21: "Monster",  // monster sighted
+  22: "Siren",    // tornado
+  23: "Siren",    // earthquake
+  24: "Siren",    // plane crashed
+  25: "Siren",    // shipwreck
+  26: "Siren",    // train crashed
+  27: "Siren",    // helicopter crashed
+  30: "Siren",    // firebombing
+  43: "Siren",    // nuclear meltdown
+  44: "Siren",    // riots
+};
+const HONKS = ["HonkHonkMed", "HonkHonkLow", "HonkHonkHigh"];
+// The engine re-sends a standing condition (high crime, jams) every 64 ticks,
+// so without a floor the siren would run continuously.
+const MESSAGE_SOUND_MS = 4000;
+const lastMessageSoundAt = {};
+
+function onEngineMessage(msg) {
+  const sound = MESSAGE_SOUNDS[msg];
+  if (!sound || !soundOn) return;
+  const now = performance.now();
+  if (now - (lastMessageSoundAt[sound] || 0) < MESSAGE_SOUND_MS) return;
+  lastMessageSoundAt[sound] = now;
+  if (sound === "honk") {
+    // doMakeSound() plays a random honk about half the time.
+    if (Math.random() < 0.5) {
+      playSound(HONKS[Math.floor(Math.random() * HONKS.length)]);
+    }
+  } else {
+    playSound(sound);
+  }
 }
 
 // ---- music ---------------------------------------------------------------
@@ -466,6 +523,10 @@ async function loadArt() {
   spriteSheet = sprites;
   spriteRows = spriteSheetRows(SPRITE_TABLE);
 }
+
+// The console blinks a lightning bolt over every unpowered zone centre, half
+// a second on and half off.
+function blinkOn() { return Date.now() % 1000 < 500; }
 
 // Camera. `zoom` is apparent magnification and viewX/viewY are the map offset
 // in CSS pixels.  The floor is NOT 1: the fitted canvas is drawn at native size
@@ -741,6 +802,19 @@ function draw(map) {
           mapCtx.fillStyle = LAYER_DITHER[Math.min(
             LAYER_DITHER.length - 1, (v / LAYER_BAND) | 0)];
           mapCtx.fillRect(px, py, pw, ph);
+        }
+      }
+    }
+  }
+  if (sheet && blinkOn()) {
+    const boltX = (LIGHTNINGBOLT % TILES_X) * TILE_W;
+    const boltY = ((LIGHTNINGBOLT / TILES_X) | 0) * TILE_H;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const v = map[x * WORLD_H + y];
+        if ((v & ZONEBIT) && !(v & PWRBIT)) {
+          mapCtx.drawImage(sheet, boltX, boltY, TILE_W, TILE_H,
+                           x * TILE_W, y * TILE_H, TILE_W, TILE_H);
         }
       }
     }
@@ -1436,9 +1510,22 @@ embedEl.addEventListener("pointerdown", () => ensureAudio(), { once: true });
 // ---- pan and zoom ----------------------------------------------------------
 
 // One wheel notch is one quarter-step rung, anchored at the cursor; the map
-// captures the wheel at every zoom level, but leaves Ctrl/Cmd+wheel alone.
-// Wheel up (deltaY < 0) zooms in, the way every other map on the web does.
+// screen captures the wheel at every zoom level, except over the controls,
+// and leaves Ctrl/Cmd+wheel alone.  Wheel up (deltaY < 0) zooms in, the way
+// every other map on the web does.
 let wheelAccum = 0;
+const WHEEL_GUARD = ".simcity-zoombar, .simcity-topbar, .simcity-mapbar, .simcity-legend";
+
+function screenPoint(clientX, clientY) {
+  const rect = screenEl.getBoundingClientRect();
+  return [clientX - rect.left - screenEl.clientLeft,
+          clientY - rect.top - screenEl.clientTop];
+}
+
+function zoomStep(direction, cx, cy) {
+  const base = isFitted() ? fitZoom() : zoom;
+  setZoom(base * Math.pow(ZOOM_STEP, direction), cx, cy);
+}
 
 function setZoom(z, cx, cy, snap = true) {
   const fit = fitZoom();
@@ -1450,31 +1537,49 @@ function setZoom(z, cx, cy, snap = true) {
   }
   z = Math.max(fit, Math.min(zoomCeiling(), z));
   if (Math.abs(z - zoom) < 1e-9) return;
-  const s = scale;
-  let fx;
-  let fy;
+  let worldX;
+  let worldY;
+  let screenX;
+  let screenY;
   if (isFitted()) {
-    // The fitted canvas is CSS-scaled; map the cursor through displayed size.
-    fx = cx / Math.max(1, canvas.clientWidth) * WORLD_W * TILE_W * s;
-    fy = cy / Math.max(1, canvas.clientHeight) * WORLD_H * TILE_H * s;
+    // The fitted canvas is CSS-scaled and centered, which fullscreen
+    // letterboxes; map the cursor through its displayed box so zooming
+    // lands on the same map point the reader pointed at.
+    const screenRect = screenEl.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    const displayW = canvasRect.width || canvas.clientWidth || 1;
+    const displayH = canvasRect.height || canvas.clientHeight || 1;
+    const canvasX = cx - (canvasRect.left - screenRect.left - screenEl.clientLeft);
+    const canvasY = cy - (canvasRect.top - screenRect.top - screenEl.clientTop);
+    worldX = Math.min(Math.max(canvasX, 0), displayW) / displayW
+           * WORLD_W * TILE_W;
+    worldY = Math.min(Math.max(canvasY, 0), displayH) / displayH
+           * WORLD_H * TILE_H;
+    screenX = cx;
+    screenY = cy;
   } else {
-    fx = (cx + viewX) / (s * zoom);
-    fy = (cy + viewY) / (s * zoom);
+    const s = scale * zoom;
+    worldX = (cx + viewX) / s;
+    worldY = (cy + viewY) / s;
+    screenX = cx;
+    screenY = cy;
   }
   zoom = z;
   if (isFitted()) {
     viewX = viewY = 0;
   } else {
-    viewX = snap ? Math.round(fx * s * z - cx) : fx * s * z - cx;
-    viewY = snap ? Math.round(fy * s * z - cy) : fy * s * z - cy;
+    const s = scale * z;
+    viewX = snap ? Math.round(worldX * s - screenX) : worldX * s - screenX;
+    viewY = snap ? Math.round(worldY * s - screenY) : worldY * s - screenY;
   }
   updateZoomClasses();
   resizeCanvas();
   frame();
 }
 
-canvas.addEventListener("wheel", (e) => {
+screenEl.addEventListener("wheel", (e) => {
   if (e.ctrlKey || e.metaKey) return;
+  if (e.target instanceof Element && e.target.closest(WHEEL_GUARD)) return;
   let d = e.deltaY;
   if (e.deltaMode === 1) d *= 33;
   else if (e.deltaMode === 2) d *= 100;
@@ -1483,25 +1588,26 @@ canvas.addEventListener("wheel", (e) => {
   const steps = Math.round(wheelAccum);
   if (steps !== 0) {
     wheelAccum -= steps;
-    const rect = canvas.getBoundingClientRect();
-    setZoom(zoom * Math.pow(ZOOM_STEP, steps),
-            e.clientX - rect.left, e.clientY - rect.top);
+    const [cx, cy] = screenPoint(e.clientX, e.clientY);
+    zoomStep(steps, cx, cy);
   }
 }, { passive: false });
 
 canvas.addEventListener("dblclick", (e) => {
-  if (!isFitted()) setZoom(fitZoom(), 0, 0);
-  else setZoom(fitZoom() * Math.pow(ZOOM_STEP, 4), e.offsetX, e.offsetY);
+  if (!isFitted()) {
+    setZoom(fitZoom(), 0, 0);
+    return;
+  }
+  const [cx, cy] = screenPoint(e.clientX, e.clientY);
+  setZoom(fitZoom() * Math.pow(ZOOM_STEP, 4), cx, cy);
 });
 
 // Zoom buttons (fallback for touch screens without multitouch).
 $("simcity-zoomin").addEventListener("click", () => {
-  const rect = canvas.getBoundingClientRect();
-  setZoom(zoom * ZOOM_STEP, rect.width / 2, rect.height / 2);
+  zoomStep(1, screenEl.clientWidth / 2, screenEl.clientHeight / 2);
 });
 $("simcity-zoomout").addEventListener("click", () => {
-  const rect = canvas.getBoundingClientRect();
-  setZoom(zoom / ZOOM_STEP, rect.width / 2, rect.height / 2);
+  zoomStep(-1, screenEl.clientWidth / 2, screenEl.clientHeight / 2);
 });
 
 // One finger pans, two pinch-zoom continuously about the midpoint, snapped to
@@ -1511,16 +1617,17 @@ let panning = false;
 let pinchStart = null;
 
 canvas.addEventListener("pointerdown", (e) => {
+  if (e.button === 1 || e.button === 2) e.preventDefault();
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  canvas.setPointerCapture(e.pointerId);
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
-    const rect = canvas.getBoundingClientRect();
+    const [cx, cy] = screenPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
     pinchStart = {
       dist: Math.hypot(a.x - b.x, a.y - b.y),
-      zoom: zoom,
-      cx: (a.x + b.x) / 2 - rect.left,
-      cy: (a.y + b.y) / 2 - rect.top,
+      zoom: isFitted() ? fitZoom() : zoom,
+      cx,
+      cy,
     };
     panning = false;
     canvas.classList.remove("simcity-grabbing");
@@ -1555,9 +1662,8 @@ function endPointer(e) {
   if (pinchStart && pointers.size < 2) {
     // Snap to the nearest rung, anchored at the remaining finger or the lift.
     const [a] = [...pointers.values()];
-    const rect = canvas.getBoundingClientRect();
-    setZoom(zoom, (a ? a.x : e.clientX) - rect.left,
-            (a ? a.y : e.clientY) - rect.top, true);
+    const [cx, cy] = screenPoint(a ? a.x : e.clientX, a ? a.y : e.clientY);
+    setZoom(isFitted() ? fitZoom() : zoom, cx, cy, true);
     pinchStart = null;
   }
   if (pointers.size === 0) {
@@ -1570,6 +1676,7 @@ function endPointer(e) {
 
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
 // ---- keyboard --------------------------------------------------------------
 

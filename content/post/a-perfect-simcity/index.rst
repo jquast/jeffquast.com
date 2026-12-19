@@ -426,11 +426,12 @@ circumstances described here.
      <noscript>This article embeds a runnable Micropolis simulation and needs JavaScript.</noscript>
    </div>
 
-   <script type="module" src="./simcity-embed.js?v=26"></script>
+   <script type="module" src="./simcity-embed.js?v=3ccbe371"></script>
 
-   <figcaption>Figure 1. Six algorithmically generated cities: two score cities
-   (bigscore1, badscore2) and four population cities, the two highest
-   (bigpop1, bigpop2) and the two lowest (badpop3, badpop4).</figcaption>
+   <figcaption>Figure 1. Six algorithmically generated cities: four
+   population cities, the two highest (bigpop1, bigpop2) and the two lowest
+   (badpop3, badpop4), then the two score cities, the best (bigscore5) and
+   the parks and fountains solved for the score's floor (badscore6).</figcaption>
    </figure>
 
 Citizens Demand Fewer Roads
@@ -440,16 +441,20 @@ The population of a scoring city is about 16k.  Their population, crime rate, po
 value are perfectly balanced by the constraint solver to sustain a 1% Tax Rate.  Their roads and
 rails are sparse and fragmented.  Neither city has a fire department.
 
+.. BEGIN SCORE TABLE
+
 ============  =====  ==========  =====  ==========  ============
 city          score  population  crime  land value  unemployment
 ============  =====  ==========  =====  ==========  ============
-bigscore1_    962.5  16,640      6      126         -93
-badscore2_    855.0  16,480      66     154         -93
+bigscore5_    962.5      16,480      6         126           -93
+badscore6_    855.0      16,480     68         154           -93
 ============  =====  ==========  =====  ==========  ============
 
-Travel requirements of residential and industrial zones are simple.  They check their twelve
-surrounding tiles for any road or rail to decide if it should grow.  If none is there, the zone
-declines.
+.. END SCORE TABLE
+
+Travel requirements of residential and industrial zones are simple.  They check the twelve tiles
+that share an edge with the zone's 3x3 block for any road or rail to decide if it should grow.  If
+none is there, the zone declines.  The four tiles diagonal to the block's corners do not count.
 
 Commercial zones require a delivery, a vehicle starts on the perimeter road and walks up to 30
 steps, arriving the moment it stands beside a developed tile. *The zone's own tiles count*, and so a
@@ -491,25 +496,22 @@ of the *downtown bonus*.
 I have also experimented with optimizing for population by algorithm, and I am able to exceed 700k
 by automatic code.
 
+.. BEGIN POP TABLE
+
 ==========  ==========  =====  ===  =====  =========  ===========
 city        population  score  tax  crime  pollution  cash / year
 ==========  ==========  =====  ===  =====  =========  ===========
-bigpop1_    737,560     464.5  2%   132    179        +1,438
-bigpop2_    726,230     488.0  2%   123    165        +1,461
-badpop3_    545,790     488.0  3%   123    193        +2,459
-badpop4_    540,080     504.0  3%   127    181        +2,283
+bigpop1_       738,410  460.5   2%    137        179       +1,658
+bigpop2_       730,620  441.5   2%    165        169       +2,820
+badpop3_       546,730  489.0   3%    122        193       +2,497
+badpop4_       539,730  505.0   3%    126        181       +2,312
 ==========  ==========  =====  ===  =====  =========  ===========
+
+.. END POP TABLE
 
 Larger populations are possible with
 `stacking <http://incise.org/advanced-sim-city-strategies.html>`_, which can pack several buildings
 into tighter places.  Most players count it as cheating, so these cities use none of it.
-
-.. figure:: /images/simcity-stacking.png
-   :target: http://incise.org/advanced-sim-city-strategies.html
-   :align: center
-
-   *Figure 3. Commercial stacked over partly demolished residential zones, and a minified airport
-   created by stacking beside a power plant.*  Images: `Advanced SimCity Strategies`_.
 
 Citizens Demand More Housing
 ----------------------------
@@ -528,7 +530,7 @@ Score is calculated in two stages, the first uses seven penalty terms:
    :target: /images/simcity-score-terms.svg
    :align: center
 
-   *Figure 4. The seven scoring terms. Six are bounded at zero and can only subtract, and traffic
+   *Figure 3. The seven scoring terms. Six are bounded at zero and can only subtract, and traffic
    can be as high as 576. Unemployment has no lower bound, a negative value raises score.*
 
 Six out of seven terms are bounded at zero. However, unemployment is unbounded::
@@ -545,7 +547,7 @@ The second stage of score calculation is reduction by nine more penalties:
    :target: /images/simcity-score-stage2.svg
    :align: center
 
-   *Figure 5. Each penalty applies to what the one above it left, so the same factor is worth less
+   *Figure 4. Each penalty applies to what the one above it left, so the same factor is worth less
    further down the list. The right-hand column is what each costs a city scoring 940.*
 
 The first three are penalties for failing to build a special zone. Surpassing 500 residents demands
@@ -577,7 +579,7 @@ tile id  tile                 land value  counted
 840      park fountain        **no**      **yes**
 =======  ===================  ==========  =======
 
-*Figure 6. A 2x2 square is counted only when it contains tile ID 64 or greater, while land value is
+*Figure 5. A 2x2 square is counted only when it contains tile ID 64 or greater, while land value is
 credited only from tile IDs below 44.  The park building tool has a one in five chance to draw a
 fountain, ID 840. Placing fountains lower total crime penalty.*
 
@@ -586,36 +588,26 @@ Park Overflow
 
 Many guides recommend parks to reduce or absorb pollution, but they do not reduce pollution at
 all.  However, pollution reduces land value, and land value drives crime, so parks lower crime
-indirectly by raising the land value around them.
+in polluted areas indirectly by raising land value.
 
-.. figure:: /images/snes-pollution.png
-   :target: /images/snes-pollution.png
-   :align: center
-   :width: 542px
-
-   *Figure 7. The Super Nintendo edition's pollution advice.  Pollution lowers land value, low land
-   value raises crime, and the manual's remedy is industry spacing rather than parks.  Industrial
-   zones grow no matter how polluted, so we run them along the map edges with a park DMZ between
-   them and the rest, outside the diamond-shaped downtown bonus.*
-
-Water, park and tree tiles all raise land value and the engine counts them in 4x4 blocks of fifteen
+Water, park and tree tiles all raise land value and SimCity counts them in 4x4 blocks of fifteen
 points per tile.  `smoothTerrain() in scan.cpp`_ then adds a quarter of the four neighboring blocks
-and stores the total a single byte and halves it.  And so the sum of a neighborhood past 255 wraps
-to a smaller value.
+and stores the total a single byte and halves it.  When the sum of a neighborhood exceeds 255, it
+wraps to a small value.
 
 .. figure:: /images/simcity-park-overflow.svg
    :target: /images/simcity-park-overflow.svg
    :align: center
 
-   *Figure 8. Number of Water, park or tree tiles in a 4x4 block against the land value it credits.
-   Exactly 1/2 of the tiles (8) is the optimal value of greenery. At 9 of 16 tiles, it is in
-   danger of driving down land value when summed with its neighbors.*
+   *Figure 6. Number of Water, park or tree tiles in a 4x4 block against the land value it credits
+   in the PC edition. Exactly 1/2 of the tiles (8) is the optimal value of greenery. At 9 of 16
+   tiles, it is in danger of driving down land value when summed with its neighbors.*
 
-The `PC SimCity manual`_ declares that "Parks, like forests and water, raise the land value of
-surrounding zones".  However, **too many parks or trees can push down land value and increase
-crime.**
+The `Super Nintendo edition`_ requires a gift building for the same overflow to occur.  The
+`PC SimCity manual`_ declares that "Parks, like forests and water, raise the land value of surrounding
+zones".  **Too many parks or trees can counter-intuitively push down land value and increase crime.**
 
-``badscore2`` is a copy of ``bigscore1`` with its parks pushed past the land value overflow: more
+``badscore6`` is a copy of ``bigscore5`` with its parks pushed past the land value overflow: more
 parks give lower land value and higher crime.
 
 Citizens Demand More Industries
@@ -661,13 +653,16 @@ the same anti-pattern, where `I found the best strategy`_ is systemic starvation
 population.  I think in 2026 it would be difficult to find a proponent for the housing and
 population shortages that all three of these models suggest optimizing towards.
 
-.. _`Advanced SimCity Strategies`: http://incise.org/advanced-sim-city-strategies.html
+.. BEGIN CITY LINKS
+
 .. _badpop3: cities/badpop3.cty
 .. _badpop4: cities/badpop4.cty
-.. _badscore2: cities/badscore2.cty
+.. _badscore6: cities/badscore6.cty
 .. _bigpop1: cities/bigpop1.cty
 .. _bigpop2: cities/bigpop2.cty
-.. _bigscore1: cities/bigscore1.cty
+.. _bigscore5: cities/bigscore5.cty
+
+.. END CITY LINKS
 .. _`Counterintuitive Behavior of Social Systems`: https://ocw.mit.edu/courses/15-988-system-dynamics-self-study-fall-1998-spring-1999/65cdf0faf132dec7ec75e91f9651b31f_behavior.pdf
 .. _CP-SAT: https://developers.google.com/optimization/cp/cp_solver
 .. _`Don Hopkins`: https://donhopkins.medium.com/

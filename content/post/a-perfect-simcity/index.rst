@@ -437,8 +437,8 @@ circumstances described here.
 Citizens Demand Fewer Roads
 ---------------------------
 
-The population of a scoring city is about 16k.  Their population, crime rate, pollution and land
-value are perfectly balanced by the constraint solver to sustain a 1% Tax Rate.  Their roads and
+The population of these score cities is about 16k.  Their population, crime rate, pollution and
+land value are perfectly balanced by the constraint solver to sustain a 1% Tax Rate.  Their roads and
 rails are sparse and fragmented.  Neither city has a fire department.
 
 .. BEGIN SCORE TABLE
@@ -452,13 +452,10 @@ badscore6_    855.0      16,480     68         154           -93
 
 .. END SCORE TABLE
 
-Travel requirements of residential and industrial zones are simple.  They check the twelve tiles
-that share an edge with the zone's 3x3 block for any road or rail to decide if it should grow.  If
-none is there, the zone declines.  The four tiles diagonal to the block's corners do not count.
-
-Commercial zones require a delivery, a vehicle starts on the perimeter road and walks up to 30
-steps, arriving the moment it stands beside a developed tile. *The zone's own tiles count*, and so a
-single 1x1 road satisfies it.
+Traffic is simple.  When a zone attempts a drive, it starts on a perimeter road or rail, and the zone
+fails if none is found.  On the PC, a lone 1x1 road or rail tile is enough for residential and
+industrial zones, while commercial zones need at least a connected 2x1 reaching a developed tile; the
+zone's own tiles count, so a connected pair of perimeter tiles can work.
 
 .. figure:: /images/simcity-pinwheel.png
    :target: /images/simcity-pinwheel.png
@@ -466,6 +463,12 @@ single 1x1 road satisfies it.
 
    *Figure 2. The densest packing of zones around a road tile, counter-clockwise on the left and
    clockwise on the right.  The interlocking tessellation is outlined in red.*
+
+On the Super Nintendo, traffic rules differ slightly.  The drive result feeds each zone's growth
+score, so failed drives cost more and connecting RCI zones by rail materially improves R/C zone
+density.  Residential growth needs a connected 2x1 or longer reaching another zone class, while
+industrial zones can still grow from a lone 1x1 tile.  SNES road traffic pollution is lower than on
+the PC.
 
 Commercial zones are placed in the city center because the engine provides a *downtown bonus* in the
 shape of a diamond, +64 at the mean position of all zone tiles and -64 in the far corners.  The map
@@ -629,7 +632,7 @@ map into 4x4 blocks, and then creates an average of only the blocks that contain
 Tiles that contain low levels of pollution help bring down total pollution by this averaging, a
 small high-scoring city should keep the light density pollution for itself. Models suggest that a
 city maximized for population should place industrial zones on map edges for other reasons, that the
-land value there is too low to for other kind of zones.
+land value there is too low to for R/C zones.
 
 Citizens Demand Humanity
 ------------------------

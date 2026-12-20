@@ -2,3 +2,4 @@
 /upload
 /static/resume-jquast?.pdf
 .tox
+__pycache__

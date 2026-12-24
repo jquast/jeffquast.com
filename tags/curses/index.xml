@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Curses on Articles</title>
+    <link>https://www.jeffquast.com/tags/curses/</link>
+    <description>Recent content in Curses on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 28 Nov 2015 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/curses/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Terminal Output Sequences</title>
+      <link>https://www.jeffquast.com/post/terminal_2/</link>
+      <pubDate>Sat, 28 Nov 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_2/</guid>
+      <description>Terminal Programming with Python series 2: Terminal Output Sequences&#xA;Introduction A student new to Systems Programming will eventually stumble upon a strange method for printing color in a terminal. They might see something like the Arch Linux Color Bash Prompt guide, introducing a table of shell variables that appear something like a markup language for:&#xA;magenta = &#39;\x1b[0;35m&#39; print(magenta + &#39;magenta is an original primary CGA color.&#39;) In this article we will examine how the magic string \x1b[0;35m may be constructed with some determinism.</description>
+    </item>
+  </channel>
+</rss>

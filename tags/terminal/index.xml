@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Terminal on Articles</title>
+    <link>https://www.jeffquast.com/tags/terminal/</link>
+    <description>Recent content in Terminal on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 07 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/terminal/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Perfecting Terminal Character Width Using Correction Tables</title>
+      <link>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</link>
+      <pubDate>Sun, 07 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</guid>
+      <description>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction tables make near-perfect accuracy possible.&#xA;In past years, I have published a specification of Python wcwidth, and Kovid Goyal has published &amp;quot;The algorithm for splitting text into cells&amp;quot; as part of the Kitty Text Sizing protocol.&#xA;Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode standards, such as whether emoji should be supported at all, down to the very fine details of individual codepoints, categories, and grapheme widths.</description>
+    </item>
+    <item>
+      <title>State of Terminal Emulators in 2025: The Errant Champions</title>
+      <link>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</link>
+      <pubDate>Sun, 02 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</guid>
+      <description>This is a follow-up to my previous article, Terminal Emulators Battle Royale – Unicode Edition! from 2023, in which I documented Unicode support across terminal emulators. Since then, the ucs-detect tool and its supporting blessed library have been extended to automatically detect support of DEC Private Modes, sixel graphics, pixel size, and software version.&#xA;The ucs-detect program tests terminal cursor positioning by sending visible text followed by control sequences that request the cursor position.</description>
+    </item>
+    <item>
+      <title>Ultima IV rewrite using Terminal Graphics</title>
+      <link>https://www.jeffquast.com/post/u4_engine/</link>
+      <pubDate>Mon, 12 Feb 2024 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/u4_engine/</guid>
+      <description>Ultima IV This past year, I restored an Apple ][e computer. One of the most iconic games for Apple ][ is Ultima IV, the fourth game of the Ultima series by Richard Garriott, who has an interesting story himself to say the least.&#xA;The most interesting aspect of Ultima IV is that the goal is directed internally to the character that you play. Instead of a typical &amp;quot;defeat this final boss&amp;quot; story, you must instead master the Eight Virtues for your character.</description>
+    </item>
+    <item>
+      <title>Terminal Emulators Battle Royale – Unicode Edition!</title>
+      <link>https://www.jeffquast.com/post/ucs-detect-test-results/</link>
+      <pubDate>Thu, 14 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/ucs-detect-test-results/</guid>
+      <description>It turns out that Unicode support in Terminals is a lot more difficult than it first appears. A quick overview of special support for Unicode characters in Terminals:&#xA;&amp;quot;Wide&amp;quot; or &amp;quot;Fullwidth&amp;quot; characters, particularly for East Asian languages and emojis, are codepoints that occupy two cells in a terminal instead of one. &amp;quot;Zero&amp;quot; width combining characters used in languages such as Arabic, Hebrew, or Hindi do not occupy any cells themselves; instead, they modify the previous character.</description>
+    </item>
+    <item>
+      <title>Terminal Output Sequences</title>
+      <link>https://www.jeffquast.com/post/terminal_2/</link>
+      <pubDate>Sat, 28 Nov 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_2/</guid>
+      <description>Terminal Programming with Python series 2: Terminal Output Sequences&#xA;Introduction A student new to Systems Programming will eventually stumble upon a strange method for printing color in a terminal. They might see something like the Arch Linux Color Bash Prompt guide, introducing a table of shell variables that appear something like a markup language for:&#xA;magenta = &#39;\x1b[0;35m&#39; print(magenta + &#39;magenta is an original primary CGA color.&#39;) In this article we will examine how the magic string \x1b[0;35m may be constructed with some determinism.</description>
+    </item>
+    <item>
+      <title>Automation and pty(4)</title>
+      <link>https://www.jeffquast.com/post/terminal_1/</link>
+      <pubDate>Tue, 27 Oct 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_1/</guid>
+      <description>Terminal Programming with Python series 1: Automation and pty(4)&#xA;Introduction Any command-line UNIX interface may be automated.&#xA;This article will demonstrate the use of pseudo-terminals, which cause programs to believe they are attached to a terminal, even when they are not!&#xA;At first, fooling programs into beleiving they are attached to a terminal may not seem useful, but it is used in a wide variety of software solutions. This programming technique is indespensible in automation and testing fields.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Shell on Articles</title>
+    <link>https://www.jeffquast.com/categories/shell/</link>
+    <description>Recent content in Shell on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 09 Dec 2014 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/categories/shell/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Joyent Provisioning from Custom Image</title>
+      <link>https://www.jeffquast.com/post/joyent-provisioning/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/joyent-provisioning/</guid>
+      <description>As mentioned in another blog post about abusing the Hover API, I am using joyent.com to provision a Solaris build server agent. I prepared an image with the service teamcity-agent, which, when enabled, will be ready to build any project build configurations which require SunOs. As it is quite expensive to run a Solaris host on Joyent all year-long (several hundreds of dollars), I thought it worthwhile to spend at least a few hours to provision a compute instance for testing pexpect builds on-demand through TeamCity.</description>
+    </item>
+  </channel>
+</rss>

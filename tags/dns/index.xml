@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>DNS on Articles</title>
+    <link>https://www.jeffquast.com/tags/dns/</link>
+    <description>Recent content in DNS on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 09 Dec 2014 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/dns/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>(Ab)using the Hover API</title>
+      <link>https://www.jeffquast.com/post/hover-api/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/hover-api/</guid>
+      <description>I recently switched from DirecNIC to Hover as my DNS provider for two reasons. (1) DirectNIC was once a mom-and-pop shop in the late 90&#39;s from New Orleans when I first signed up, which astonishingly survived Hurricane Katrina . However, it appears they have sold out to some international conglomerate, moved their support staff overseas, and the same problems that plagued their control panel in 1997 continue to this day.</description>
+    </item>
+  </channel>
+</rss>

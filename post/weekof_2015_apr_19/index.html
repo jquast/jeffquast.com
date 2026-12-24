@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Week of Apr 19, 2015 &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    19. April 2015
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Week of Apr 19, 2015</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<div class="section" id="blessings">
+<h2>blessings</h2>
+<p>Most of my time was spent working towards merging my fork of blessings upstream.
+<a class="reference external" href="https://github.com/erikrose/">Erik Rose</a> set a high bar of standard, mostly
+in documentation, that cost an estimated 40 hours to fulfill.  The result is
+<a class="reference external" href="https://github.com/erikrose/blessings/pull/104">PR #104</a>, +9,541 and -1,506.</p>
+<p>Lessons with blessings:</p>
+<ul>
+<li><p class="first">Using <a class="reference external" href="https://pypi.python.org/pypi/doc8/0.5.0">doc8</a> for style checking
+of reStructuredText files.  Used this for the entire docs/ folder, loved it!</p>
+<p>Most unfortunate, doc8 is under the umbrella of OpenStack and suffers for
+it: there is no obvious place to communicate with the developers or file
+bug reports (issues are disabled in github).  Began working towards fixing
+one when I discovered it was already fixed <a class="reference external" href="https://github.com/stackforge/doc8/commit/4d82c269ab46f0c5370c1f00be06e0c406164e85#commitcomment-10725927">quite some time ago</a>
+but never released to pypi.  Had to explicitly tool tox.ini to chose
+python2.7 for static analysis to workaround the issue using phrase:</p>
+<pre class="literal-block">
+basepython=python2.7
+</pre>
+<p>Later, discovered another bug, but knowing the effort involved in
+submitting a fix towards a possible void, just worked around it by
+editing the files analyzed to avoid the false error.</p>
+<p>I think doc8 should be forked and relinquish control from the lackluster
+OpenStack maintainership which appears typical across most of their
+projects.  I wonder if somebody like <a class="reference external" href="https://github.com/carlio">carlio</a> would be interested in cooperatively growing
+his <a class="reference external" href="https://github.com/landscapeio/prospector">prospector</a> and
+<a class="reference external" href="https://landscape.io/">landscape.io</a> projects to fork and incorporate
+such tools.</p>
+</li>
+<li><p class="first">Discovered the tool <a class="reference external" href="https://github.com/twolfson/restructuredtext-lint">restructuredtext_lint</a> which serves a single
+purpose: ensure your document will be rendered on pypi.  Used this for the
+README.rst file of the blessings project.</p>
+<p>pypi has some pretty picky reStructuredText rules that differ from the sorts
+of things available with <a class="reference external" href="http://sphinx-doc.org/">sphinx</a>.  Locally, it
+may render perfectly fine.  But, when you upload the project to pypi, the
+server fails to render it (and does not report why), simply dumping the
+content as plaintext, without any styling, formatting, kind hyperlinks,
+or table of contents.</p>
+<p>Previously, I lost a lot of time manually eyeballing a README.rst, and have
+seen many pypi project descriptions fail to discover the cause, hopeful
+that people will prefer github to render it for them, or themselves
+never able to resolve the issue. <a class="reference external" href="https://github.com/twolfson">twolfson</a>
+is a better coder than myself: he was frustrated by the same problem, but
+crafted a tool for it! <em>Kudos!</em></p>
+</li>
+<li><p class="first">Setting sphinx-build with &quot;warnings are errors&quot; (<tt class="docutils literal"><span class="pre">-W</span></tt>), driven by tox
+and travis-ci ensured all of the documentation is free from errors such
+as invalid cross-referencing, unknown tags, run-on style attributes, or
+mistakes in rst formatting.</p>
+<p>This also means that some warnings may be wrong. In blessings we had one such
+case: We <strong>do</strong> intend to reference external images such as &quot;badges&quot; provided
+by services like <a class="reference external" href="http://shields.io">http://shields.io</a>.  However, this generates a warning and
+fails the build.</p>
+<p>The solution was to &quot;monkey-patch&quot; method <a class="reference external" href="https://github.com/erikrose/blessings/blob/a562434ef3c681d17a8b2a0b2a9f582a3ff5c093/docs/conf.py#L23-L37">sphinx.environment.BuildEnvironment.warn_node</a>
+in the sphinx-generated docs/conf.py as follows:</p>
+<pre class="literal-block">
+import sphinx.environment
+def _warn_node(self, msg, node):
+    if not msg.startswith('nonlocal image URI found:'):
+            self._warnfunc(msg, '%s:%s' % get_source_line(node))
+            sphinx.environment.BuildEnvironment.warn_node = _warn_node
+</pre>
+<p>It seems We're not the only one to have had this issue, its been <a class="reference external" href="https://groups.google.com/forum/#!topic/sphinx-users/GNx7PVXoZIU">discussed</a> on
+the sphinx-users mailing list, worked around by <a class="reference external" href="https://github.com/SuperCowPowers/workbench/issues/172">others</a> by using raw
+html instead of <tt class="docutils literal">:img</tt> references, and asked about on <a class="reference external" href="http://stackoverflow.com/a/28778969">stackoverflow</a>, where I shared this solution.</p>
+</li>
+<li><p class="first">Context managers and other decorator-wrapped function and method calls render
+as signature <tt class="docutils literal"><span class="pre">(**args,</span> **kwds)</tt> by sphinx.  This was very frustrating
+because we integrated the <a class="reference external" href="https://pypi.python.org/pypi/sphinx-paramlinks">sphinx-paramlinks</a> which allows us to
+cross-reference the parameters of another function by hyperlink, such as:</p>
+<pre class="literal-block">
+:meth:`~.Terminal.keystroke_input` also accepts optional parameter
+:paramref:`~.Terminal.keystroke_input.raw` which may be set as *True*.
+</pre>
+<p>Ensures that a hyperlink is created directly to the full description of the
+<tt class="docutils literal">raw</tt> parameter.  But this particular method is wrapped by function decorator
+<tt class="docutils literal">&#64;contextlib.contextmanager</tt>, and the hyperlink would not resolve! Furthermore,
+the &quot;signature&quot; didn't include the raw parameter at all.</p>
+<p>Luckily, somebody <a class="reference external" href="https://github.com/sphinx-doc/sphinx/issues/1711#issuecomment-93126473">found a solution</a>
+to monkey-patch functools.wraps in docs/conf.py:</p>
+<pre class="literal-block">
+import functools
+def no_op_wraps(func):
+    &quot;&quot;&quot;
+    Replaces functools.wraps in order to undo wrapping when generating Sphinx documentation
+    &quot;&quot;&quot;
+    import sys
+    if func.__module__ is None or 'blessings' not in func.__module__:
+        return functools.orig_wraps(func)
+    def wrapper(decorator):
+        sys.stderr.write('patched for function signature: {0!r}\n'.format(func))
+        return func
+    return wrapper
+functools.orig_wraps = functools.wraps
+functools.wraps = no_op_wraps
+import contextlib
+contextlib.wraps = no_op_wraps
+</pre>
+</li>
+</ul>
+</div>
+<div class="section" id="sqlitedict">
+<h2>sqlitedict</h2>
+<p>Submitted a pull request to <a class="reference external" href="https://github.com/piskvorky/sqlitedict">sqlitedict</a> to resolve a terrible crash
+behavior. The solution is rather tricky due to the asynchronous &quot;fire and forget&quot;
+method of some kinds of queries.  The solution included a compromise and a
+<a class="reference external" href="https://github.com/piskvorky/sqlitedict/pull/28">rather hair-brained solution</a>:</p>
+<ul class="simple">
+<li>if an exception occurs in the inner thread, but the outer thread is not
+awaiting any results, store the exception and allow the outer thread to report
+it on any next query, close, or blocking commit.</li>
+<li>Because the inner thread has its own stack, to ensure the user sees the
+location of the original exception, the stack of the outer thread is <em>copied</em>
+into the inner thread, so that it may store and report it should an exception
+occur.</li>
+</ul>
+<p>Something interesting: how do you get the stack of the current
+thread? By <a class="reference external" href="https://github.com/python-git/python/blob/715a6e5035bb21ac49382772076ec4c630d6e960/Lib/traceback.py#L273-305">raising an exception</a>!</p>
+<p>From traceback.py module:</p>
+<pre class="literal-block">
+try:
+    raise ZeroDivisionError
+except ZeroDivisionError:
+    f = sys.exc_info()[2].tb_frame.f_back
+</pre>
+<p>For a short time, I invested constructing my own object of <tt class="docutils literal">types.TracebackType</tt>
+so that the exception thrown in the calling thread is for the original location of
+the call that caused the exception in the inner one: however, I favored against
+it: It may occur at a time and location of code that is <em>not</em> where and when
+it actually occurred, potentially confusing the viewer.</p>
+<p>Instead, I opted to raise the exception from the inner thread, and report
+the original outer thread's stack to the logger as level ERROR. This can
+be viewed clearly when logging is not even enabled, as it is printed
+to standard error just above the final exception.</p>
+<p>Tried <a class="reference external" href="https://www.livecoding.tv/">https://www.livecoding.tv/</a> for the first time, and all of this effort
+was streamed live and archived:</p>
+<ul class="simple">
+<li><a class="reference external" href="https://www.livecoding.tv/video/foss-gardening-sqlitedict-5/">https://www.livecoding.tv/video/foss-gardening-sqlitedict-5/</a></li>
+<li><a class="reference external" href="https://www.livecoding.tv/video/foss-gardening-sqlitedict-6/">https://www.livecoding.tv/video/foss-gardening-sqlitedict-6/</a></li>
+<li><a class="reference external" href="https://www.livecoding.tv/video/foss-gardening-sqlitedict-7/">https://www.livecoding.tv/video/foss-gardening-sqlitedict-7/</a></li>
+</ul>
+<p>Though I admit the audience is very limited (approaching 0):  Real world systems
+programming is no where near as dramatic as the movies make it out to be!</p>
+<p>I hope to contribute more to sqlitedict, the author very kindly provided me
+contributor access for my contribution.</p>
+</div>
+<div class="section" id="saltstack">
+<h2>saltstack</h2>
+<p>A race condition found while doing my $JOB that stems from a very common mistake
+made in any programming language:</p>
+<pre class="literal-block">
+if not os.path.isdir(folder_name):
+       os.makedirs(folder_name)
+</pre>
+<p>If multiple processes or threads are performing this same statement on the same
+<tt class="docutils literal">folder_name</tt> there exists a probability that the second call will fail with
+<tt class="docutils literal">OSError: [Errno 17] File exists: {folder_name}</tt>.</p>
+<p>The solution is simple: do not check for path existence at all: simply create
+the folder, and expect <tt class="docutils literal">errno.EEXISTS</tt> as a favorable exception to mean
+that the path exists.  This was submitted and accepted as <a class="reference external" href="https://github.com/saltstack/salt/pull/21409">PR #21409</a>.</p>
+</div>
+<div class="section" id="others-1">
+<h2>others</h2>
+<ul class="simple">
+<li>merged xmodem <a class="reference external" href="https://github.com/tehmaze/xmodem/pull/12">PR #12</a> and
+prepared for new release.</li>
+<li>various support, like a <a class="reference external" href="https://github.com/pexpect/pexpect/issues/192">strange issue with sshfs</a>
+or <a class="reference external" href="https://github.com/pexpect/pexpect/issues/196">help with pexpect's interact()</a> or <a class="reference external" href="https://github.com/pexpect/pexpect/issues/194">sendline</a></li>
+<li>using pexpect in someone's <a class="reference external" href="https://github.com/thomasballinger/emptystdin/pull/1">pet project</a></li>
+<li>submitted <a class="reference external" href="https://github.com/ulope/pyformat.info/pull/14">PR #14</a> to <a class="reference external" href="https://pyformat.info/">https://pyformat.info/</a> to add padding
+&quot;by argument:&quot; -- this particular feature took me quite a while
+to find when I first needed it, hope it helps someone else!</li>
+</ul>
+</div>
+<div class="section" id="code-cleanliness">
+<h2>Code cleanliness</h2>
+<p>I feel the effort in solid documentation and strict enforcement of styling will
+decrease the effort of application developers who chose to integrate with the
+API and increase the likelihood of contributions.  Over time, I have begun to
+feel very strongly that code should not be released without documentation, and
+that a build should be failed if it does not adhere to good style.  As
+frustrating as it may be to have a build fail because a &quot;hotfix&quot; used poor
+indentation, when a project grows beyond 10K LOC the ability of a team or
+contributors to comprehend the codebase drastically declines without setting
+such standards.</p>
+<p><a class="reference external" href="https://github.com/signalpillar">&#64;signalpillar</a> is working towards a fix
+for a bug in tox, and commented on how surprising it was that such poorly
+formatted code could be so popular.</p>
+<p>I feel the same about IPython, whose source code I dived into only to be
+horrified and lost: My vim editor lights up with red colors, highlighting
+all kinds of style, static analysis dangers, and spelling mistakes, making
+it very difficult to read, much less contribute to while restraining the
+natural impulsion of cleaning up unrelated bits as I read them.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/terminal_1/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/weekof_2015_feb_04/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

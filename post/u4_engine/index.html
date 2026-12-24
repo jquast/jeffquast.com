@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Ultima IV rewrite using Terminal Graphics &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    12. February 2024
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Ultima IV rewrite using Terminal Graphics</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<div class="section" id="ultima-iv">
+<h2>Ultima IV</h2>
+<p>This past year, I restored an Apple ][e computer. One of the most iconic games
+for Apple ][ is <a class="reference external" href="https://en.wikipedia.org/wiki/Ultima_IV:_Quest_of_the_Avatar">Ultima IV</a>, the fourth game of the Ultima series by <a class="reference external" href="https://en.wikipedia.org/wiki/Richard_Garriott">Richard
+Garriott</a>, who has an interesting story himself to say the least.</p>
+<p>The most interesting aspect of <a class="reference external" href="https://en.wikipedia.org/wiki/Ultima_IV:_Quest_of_the_Avatar">Ultima IV</a> is that the goal is directed
+internally to the character that you play. Instead of a typical &quot;defeat this
+final boss&quot; story, you must instead master the <a class="reference external" href="https://wiki.ultimacodex.com/wiki/Eight_Virtues">Eight Virtues</a> for your
+character. There is a set of variables that track your character's actions, and
+the world presents eight matching towns, shrines, and dungeons that represent
+each virtue: Honesty, Compassion, Valor, Justice, Sacrifice, Honor,
+Spirituality, and Humility.</p>
+<p>Upon completion of the game, the character achieves enlightenment and becomes
+the &quot;Avatar&quot;. This very game popularized the use of this Hindi word in Western
+culture for video games and movies.</p>
+<p>I enjoyed the game so very much that I learned how to decode the data files, and
+began writing my own engine, here is a brief summary of my work. There exists
+a document about the <a class="reference external" href="https://wiki.ultimacodex.com/wiki/Ultima_IV_internal_formats">Ultima IV data files</a></p>
+</div>
+<div class="section" id="qwack">
+<h2>Qwack</h2>
+<p>I wrote <a class="reference external" href="https://www.github.com/jquast/qwack">Qwack</a>, a &quot;quickly written <a class="reference external" href="https://en.wikipedia.org/wiki/Hack_(video_game)">Hack</a> (1985) variant in Python&quot; in 2015,
+offline during a power outage with the hours of battery available on a laptop.</p>
+<p>I later read <a class="reference external" href="https://gameprogrammingpatterns.com/">Game Programming Patterns</a> (2019, Robert Nystrom) and applied
+what I learned to rewrite the engine a bit.</p>
+<p><a class="reference external" href="https://www.github.com/jquast/qwack">Qwack</a> is different than most Hack variants in that is a fully 3D Voxel engine,
+like Dwarf Fortress.</p>
+<script async id="asciicast-40162" src="https://asciinema.org/a/40162.js"></script><p>After playing Ultima IV, I thought to return to this engine, and to improve it
+with assets from the Ultima IV game data files, so that I could make some
+experiments that are not possible on the Apple ][ or very difficult to do with
+machine code and the limited RAM.</p>
+<script async id="asciicast-BTV1oh9z2ZTtTzbNNPUNRCMXj" src="https://asciinema.org/a/BTV1oh9z2ZTtTzbNNPUNRCMXj.js"></script><p>The structure of <a class="reference external" href="https://www.github.com/jquast/qwack">Qwack</a> was already very accommodating to modify for a
+tile-based engine with Ultima IV assets, it is broken into three classes:</p>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L73-L76">World</a>, as a collection of <em>Items</em> that make up the game. Each item has a
+coordinate and material, allowing the world to be manipulated, such as in
+Minecraft.</li>
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L916-L921">Viewport</a>, representing the visible portion of the world, this handles
+transformation of World Item coordinates to screen coordinates and
+line-of-sight calculations.</li>
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L493">UInterface</a> manages keyboard input, screen resize calculations, and the
+meta-terminal</li>
+</ul>
+</div>
+<div class="section" id="tile-based-engines">
+<h2>Tile-based engines</h2>
+<p>I used the <a class="reference external" href="https://github.com/hpjansson/chafa">chafa</a> library to create &quot;ansi graphics&quot; from the PC-DOS EGA files.</p>
+<img alt="https://raw.githubusercontent.com/hpjansson/chafa/master/docs/chafa-logo.gif" src="https://raw.githubusercontent.com/hpjansson/chafa/master/docs/chafa-logo.gif" />
+<p>The python wrapper eventually results in segfault, so execution is delegated to
+a subprocess of the CLI application as a workaround.</p>
+<p>The results are then &quot;memoized&quot; through a zipfile. By pre-calculating tiles and
+their combinations, the zipfile can be pre-poulated without requiring libchafa to
+be installed at runtime.</p>
+<p>Then, it is simply a matter of displaying tiles instead of individual
+characters,</p>
+<video controls="controls" width="800" height="600" name="My First tile engine">
+  <source src="https://www.jeffquast.com/u4demo.mov">
+</video><p>This rapidly transformed the graphics from a &quot;traditional rogue-like&quot; to a very
+good facsimile of EGA graphics.</p>
+<p>Then, I used a fan project by <a class="reference external" href="https://github.com/jahshuwaa/u4graphics">Joshua Steele</a> of alternative VGA graphics
+tilesets for <a class="reference external" href="https://en.wikipedia.org/wiki/Ultima_IV:_Quest_of_the_Avatar">Ultima IV</a> which look much better than the graphics derived from
+the Apple ][.</p>
+<video controls="controls" width="800" height="600" name="Tiles engine with VGA graphics">
+  <source src="https://www.jeffquast.com/u4demo2.mov">
+</video></div>
+<div class="section" id="fov-dithering">
+<h2>FOV &amp; Dithering</h2>
+<p>A <a class="reference external" href="https://www.roguebasin.com/index.php/Field_of_Vision">FOV</a> algorithm from <a class="reference external" href="https://www.github.com/jquast/qwack">Qwack</a> is re-enabled,</p>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L1013">https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L1013</a></li>
+</ul>
+<p>And, a &quot;darkness&quot; attribute is added to World Items, so that it is not possible to
+see through heavy forest or around walls.  A simple &quot;darkness&quot; setting is
+applied by basic dithering,</p>
+<video controls="controls" width="800" height="600" name="Darkness effect">
+  <source src="https://www.jeffquast.com/u4demo3.mov">
+</video><ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L60-L99">https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L60-L99</a></li>
+</ul>
+<p>Also displayed, is using <a class="reference external" href="https://github.com/hpjansson/chafa">chafa</a> to provide tile resizing, so that we are not
+necessarily constrained to the 16x16 pixel to -&gt; 8x6 utf-8 block art, a very
+reasonable representation can be provided for just about any screen size.</p>
+</div>
+<div class="section" id="candlelight-effect">
+<h2>Candlelight effect</h2>
+<p>My favorite effect is this one, which I call the &quot;candlelight effect&quot;</p>
+<pre class="code python literal-block">
+<span class="name">distance</span> <span class="operator">=</span> <span class="name">item</span><span class="operator">.</span><span class="name">distance</span><span class="punctuation">(</span><span class="name">player_pos</span><span class="punctuation">)</span><span class="whitespace">
+</span><span class="comment single"># 1/24 chance of 'rounding error' of distance provides &quot;candlelight effect&quot;</span><span class="whitespace">
+</span><span class="name">fn_trim</span> <span class="operator">=</span> <span class="name">math</span><span class="operator">.</span><span class="name">ceil</span> <span class="keyword">if</span> <span class="operator word">not</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="literal number integer">24</span><span class="punctuation">)</span> <span class="keyword">else</span> <span class="name">math</span><span class="operator">.</span><span class="name">floor</span><span class="whitespace">
+</span><span class="keyword">return</span> <span class="name">fn_trim</span><span class="punctuation">(</span><span class="name builtin">min</span><span class="punctuation">(</span><span class="name builtin">max</span><span class="punctuation">(</span><span class="literal number integer">0</span><span class="punctuation">,</span> <span class="punctuation">(</span><span class="name">world_darkness</span> <span class="operator">-</span> <span class="literal number integer">2</span><span class="punctuation">)</span> <span class="operator">+</span> <span class="name">distance</span><span class="punctuation">),</span> <span class="name">MAX_DARKNESS</span><span class="punctuation">))</span>
+</pre>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L213-L215">https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L213-L215</a></li>
+</ul>
+<p>This animates a subtle flickering effect of the items that surround the player,
+giving the appearance of using a torch or candle</p>
+<video controls="controls" width="800" height="600" name="Candlelight effect">
+  <source src="https://www.jeffquast.com/u4demo6.mov">
+</video></div>
+<div class="section" id="meta-terminal">
+<h2>Meta-Terminal</h2>
+<p>Using utf-8 block art for high resolution terminal graphics has one drawback:
+resizing for the best screen dimensions and font size makes the text small
+and unreadable.</p>
+<p>However, we can extract the IBM-PC DOS character sets and use <a class="reference external" href="https://github.com/hpjansson/chafa">chafa</a> to also
+render the text with utf-8 block art! We create function <a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L217-L227">make_character_tile</a>
+as a wrapper of method <cite>make_ansi_tile</cite> to make &quot;Joe's own terminal emulator&quot;,
+with interactive input, backspacing, and carriage return controls to allow
+talking to NPC's, complete with custom &quot;spinner&quot; cursor,</p>
+<video controls="controls" width="800" height="600" name="Game Engine with Terminal">
+  <source src="https://www.jeffquast.com/u4demo7.mov">
+</video></div>
+<div class="section" id="animated-water-and-fields">
+<h2>Animated Water and Fields</h2>
+<p>Also displayed here is &quot;animated water&quot;. Using the same basic maths from the
+original, we calculate a &quot;y_offset&quot; value to be incremented at each game tick,</p>
+<pre class="code python literal-block">
+<span class="keyword">if</span> <span class="name">items</span><span class="punctuation">[</span><span class="literal number integer">0</span><span class="punctuation">]</span><span class="operator">.</span><span class="name">is_field</span><span class="punctuation">:</span><span class="whitespace">
+</span>    <span class="name">y_offset_fg</span> <span class="operator">=</span> <span class="name">items</span><span class="punctuation">[</span><span class="literal number integer">0</span><span class="punctuation">]</span><span class="operator">.</span><span class="name">get_y_offset</span><span class="punctuation">(</span><span class="name">tick</span><span class="operator">=</span><span class="name builtin">int</span><span class="punctuation">(</span><span class="name">time</span><span class="operator">.</span><span class="name">monotonic</span><span class="punctuation">()</span> <span class="operator">*</span> <span class="literal number integer">4</span><span class="punctuation">))</span><span class="whitespace">
+</span><span class="keyword">if</span> <span class="name">items</span><span class="punctuation">[</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">]</span><span class="operator">.</span><span class="name">is_water</span><span class="punctuation">:</span><span class="whitespace">
+</span>    <span class="keyword">if</span> <span class="name">bg_tile_id</span> <span class="operator word">is</span> <span class="operator word">not</span> <span class="keyword constant">None</span><span class="punctuation">:</span><span class="whitespace">
+</span>        <span class="name">y_offset_bg</span> <span class="operator">=</span> <span class="name">items</span><span class="punctuation">[</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">]</span><span class="operator">.</span><span class="name">get_y_offset</span><span class="punctuation">(</span><span class="name">tick</span><span class="operator">=</span><span class="name builtin">int</span><span class="punctuation">(</span><span class="name">time</span><span class="operator">.</span><span class="name">monotonic</span><span class="punctuation">()</span> <span class="operator">*</span> <span class="literal number integer">4</span><span class="punctuation">))</span><span class="whitespace">
+</span>    <span class="keyword">else</span><span class="punctuation">:</span><span class="whitespace">
+</span>        <span class="name">y_offset_fg</span> <span class="operator">=</span> <span class="name">items</span><span class="punctuation">[</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">]</span><span class="operator">.</span><span class="name">get_y_offset</span><span class="punctuation">(</span><span class="name">tick</span><span class="operator">=</span><span class="name builtin">int</span><span class="punctuation">(</span><span class="name">time</span><span class="operator">.</span><span class="name">monotonic</span><span class="punctuation">()</span> <span class="operator">*</span> <span class="literal number integer">4</span><span class="punctuation">))</span><span class="whitespace">
+
+</span><span class="operator">...</span><span class="whitespace">
+
+</span><span class="keyword">def</span> <span class="name function">get_y_offset</span><span class="punctuation">(</span><span class="name builtin pseudo">self</span><span class="punctuation">,</span> <span class="name">tick</span><span class="punctuation">):</span><span class="whitespace">
+</span>    <span class="keyword">if</span> <span class="name builtin pseudo">self</span><span class="operator">.</span><span class="name">tile_id</span> <span class="operator word">in</span> <span class="punctuation">(</span><span class="literal number integer">0</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">2</span><span class="punctuation">,</span> <span class="literal number integer">68</span><span class="punctuation">,</span> <span class="literal number integer">69</span><span class="punctuation">,</span> <span class="literal number integer">70</span><span class="punctuation">,</span> <span class="literal number integer">71</span><span class="punctuation">):</span><span class="whitespace">
+</span>        <span class="keyword">return</span> <span class="name">tick</span> <span class="operator">%</span> <span class="literal number integer">16</span><span class="whitespace">
+</span>    <span class="keyword">return</span> <span class="literal number integer">0</span>
+</pre>
+<p>And, using the modulus operator (<tt class="docutils literal">%</tt>) create a function to apply any given
+&quot;offset&quot; on a PIL Image object,</p>
+<pre class="code python literal-block">
+<span class="keyword">def</span> <span class="name function">apply_offsets</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="punctuation">,</span> <span class="name">x_offset</span><span class="punctuation">,</span> <span class="name">y_offset</span><span class="punctuation">):</span><span class="whitespace">
+</span>    <span class="keyword">if</span> <span class="name">ref_image</span> <span class="operator word">and</span> <span class="punctuation">(</span><span class="name">x_offset</span> <span class="operator word">or</span> <span class="name">y_offset</span><span class="punctuation">):</span><span class="whitespace">
+</span>        <span class="name">tmp_img</span> <span class="operator">=</span> <span class="name">PIL</span><span class="operator">.</span><span class="name">Image</span><span class="operator">.</span><span class="name">new</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="operator">.</span><span class="name">mode</span><span class="punctuation">,</span> <span class="name">ref_image</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">)</span><span class="whitespace">
+</span>        <span class="keyword">for</span> <span class="name">y</span> <span class="operator word">in</span> <span class="name builtin">range</span><span class="punctuation">(</span><span class="name">tmp_img</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">1</span><span class="punctuation">]):</span><span class="whitespace">
+</span>            <span class="name">new_y</span> <span class="operator">=</span> <span class="punctuation">(</span><span class="name">y</span> <span class="operator">+</span> <span class="name">y_offset</span><span class="punctuation">)</span> <span class="operator">%</span> <span class="name">tmp_img</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">1</span><span class="punctuation">]</span><span class="whitespace">
+</span>            <span class="keyword">for</span> <span class="name">x</span> <span class="operator word">in</span> <span class="name builtin">range</span><span class="punctuation">(</span><span class="name">tmp_img</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">0</span><span class="punctuation">]):</span><span class="whitespace">
+</span>                <span class="name">new_x</span> <span class="operator">=</span> <span class="punctuation">(</span><span class="name">x</span> <span class="operator">+</span> <span class="name">x_offset</span><span class="punctuation">)</span> <span class="operator">%</span> <span class="name">tmp_img</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">0</span><span class="punctuation">]</span><span class="whitespace">
+</span>                <span class="name">tmp_img</span><span class="operator">.</span><span class="name">putpixel</span><span class="punctuation">((</span><span class="name">new_x</span><span class="punctuation">,</span> <span class="name">new_y</span><span class="punctuation">),</span> <span class="name">ref_image</span><span class="operator">.</span><span class="name">getpixel</span><span class="punctuation">((</span><span class="name">x</span><span class="punctuation">,</span> <span class="name">y</span><span class="punctuation">)))</span><span class="whitespace">
+</span>        <span class="keyword">return</span> <span class="name">tmp_img</span><span class="whitespace">
+</span>    <span class="keyword">return</span> <span class="name">ref_image</span>
+</pre>
+<p><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L791-L808">https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/main.py#L791-L808</a></p>
+</div>
+<div class="section" id="spellcasting-confusion">
+<h2>Spellcasting &amp; Confusion</h2>
+<p>When casting a spell in Ultima IV, the graphics on the screen are inverted in
+unnatural colors by inversion of RGB colorspace, basic enough:</p>
+<pre class="code python literal-block">
+<span class="keyword">def</span> <span class="name function">apply_inverse</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="punctuation">):</span><span class="whitespace">
+</span>    <span class="keyword">if</span> <span class="name">ref_image</span><span class="punctuation">:</span><span class="whitespace">
+</span>        <span class="comment single"># sets all pixels to their inverted color (spell effects)</span><span class="whitespace">
+</span>        <span class="name">tmp_image</span> <span class="operator">=</span> <span class="name">PIL</span><span class="operator">.</span><span class="name">Image</span><span class="operator">.</span><span class="name">new</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="operator">.</span><span class="name">mode</span><span class="punctuation">,</span> <span class="name">ref_image</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">)</span><span class="whitespace">
+</span>        <span class="keyword">for</span> <span class="name">y</span> <span class="operator word">in</span> <span class="name builtin">range</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">1</span><span class="punctuation">]):</span><span class="whitespace">
+</span>            <span class="keyword">for</span> <span class="name">x</span> <span class="operator word">in</span> <span class="name builtin">range</span><span class="punctuation">(</span><span class="name">ref_image</span><span class="operator">.</span><span class="name">size</span><span class="punctuation">[</span><span class="literal number integer">0</span><span class="punctuation">]):</span><span class="whitespace">
+</span>                <span class="name">r</span><span class="punctuation">,</span> <span class="name">g</span><span class="punctuation">,</span> <span class="name">b</span><span class="punctuation">,</span> <span class="name">a</span> <span class="operator">=</span> <span class="name">ref_image</span><span class="operator">.</span><span class="name">getpixel</span><span class="punctuation">((</span><span class="name">x</span><span class="punctuation">,</span> <span class="name">y</span><span class="punctuation">))</span><span class="whitespace">
+</span>                <span class="name">tmp_image</span><span class="operator">.</span><span class="name">putpixel</span><span class="punctuation">((</span><span class="name">x</span><span class="punctuation">,</span> <span class="name">y</span><span class="punctuation">),</span> <span class="punctuation">(</span><span class="literal number integer">255</span> <span class="operator">-</span> <span class="name">r</span><span class="punctuation">,</span> <span class="literal number integer">255</span> <span class="operator">-</span> <span class="name">g</span><span class="punctuation">,</span> <span class="literal number integer">255</span> <span class="operator">-</span> <span class="name">b</span><span class="punctuation">,</span> <span class="name">a</span><span class="punctuation">))</span><span class="whitespace">
+</span>        <span class="keyword">return</span> <span class="name">tmp_image</span><span class="whitespace">
+</span>    <span class="keyword">return</span> <span class="name">ref_image</span>
+</pre>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L112-L121">https://github.com/jquast/qwack/blob/09b46faf02a40ba9d1ea963d272322cb9f8f1f77/qwack/u4_tiler.py#L112-L121</a></li>
+</ul>
+<p>Using the existing functions used to animated water and fields, I have created a
+new unique effect, &quot;confusion&quot; by randomizing the x and y offsets as a &quot;sum of
+four random values between -1 and 1&quot;, giving something of a bell curve
+distribution of values,</p>
+<pre class="code python literal-block">
+<span class="keyword">if</span> <span class="name">confusion</span><span class="punctuation">:</span><span class="whitespace">
+</span>    <span class="keyword">if</span> <span class="name builtin">len</span><span class="punctuation">(</span><span class="name">items</span><span class="punctuation">)</span> <span class="operator">&gt;</span> <span class="literal number integer">1</span><span class="punctuation">:</span><span class="whitespace">
+</span>        <span class="name">y_offset_bg</span> <span class="operator">+=</span> <span class="name builtin">sum</span><span class="punctuation">((</span><span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span><span class="whitespace">
+</span>                            <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">)))</span><span class="whitespace">
+</span>        <span class="name">x_offset_bg</span> <span class="operator">+=</span> <span class="name builtin">sum</span><span class="punctuation">((</span><span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span><span class="whitespace">
+</span>                            <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">)))</span><span class="whitespace">
+</span>    <span class="keyword">else</span><span class="punctuation">:</span><span class="whitespace">
+</span>        <span class="name">y_offset_fg</span> <span class="operator">+=</span> <span class="name builtin">sum</span><span class="punctuation">((</span><span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span><span class="whitespace">
+</span>                            <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">)))</span><span class="whitespace">
+</span>        <span class="name">x_offset_fg</span> <span class="operator">+=</span> <span class="name builtin">sum</span><span class="punctuation">((</span><span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span><span class="whitespace">
+</span>                            <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">),</span> <span class="name">random</span><span class="operator">.</span><span class="name">randrange</span><span class="punctuation">(</span><span class="operator">-</span><span class="literal number integer">1</span><span class="punctuation">,</span> <span class="literal number integer">1</span><span class="punctuation">)))</span>
+</pre>
+<video controls="controls" width="800" height="600" name="Spellcasting">
+  <source src="https://www.jeffquast.com/u4demo8.mov">
+</video></div>
+<div class="section" id="conclusion">
+<h2>Conclusion</h2>
+<p>That's it!  You can play this game with python 3 using commands:</p>
+<pre class="code literal-block">
+pip install git+https://github.com/jquast/qwack.git
+qwack
+</pre>
+<p>Be sure to use a large terminal size, eg. 400 columns by 120 lines.</p>
+<p>I won't be using any of the <a class="reference external" href="https://en.wikipedia.org/wiki/Ultima_IV:_Quest_of_the_Avatar">Ultima IV</a> assets, as I'm sure Electronic Arts
+would take offense (even though the game is <a class="reference external" href="https://www.gog.com/en/game/ultima_4">distributed for free</a>), but thanks to the free tileset
+released by <a class="reference external" href="https://github.com/jahshuwaa/u4graphics">Joshua Steele</a> to the public domain to bootstrap tiles graphics,
+and the GPLv3 license of <a class="reference external" href="https://github.com/hpjansson/chafa">chafa</a>, I have the ability to distribute an open-source
+rogue-like through Steam by bundling it with any UTF-8 capable terminal emulator
+for each platform. But what I'm most excited about is the use of the python
+language, which should allow young developers to manipulate the game engine
+without any special IDE and compiler.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/hamurabi_bas/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/ucs-detect-test-results/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

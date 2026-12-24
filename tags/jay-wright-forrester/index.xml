@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Jay Wright Forrester on Articles</title>
+    <link>https://www.jeffquast.com/tags/jay-wright-forrester/</link>
+    <description>Recent content in Jay Wright Forrester on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 22 Aug 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/jay-wright-forrester/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>A Perfect SimCity</title>
+      <link>https://www.jeffquast.com/post/a-perfect-simcity/</link>
+      <pubDate>Sat, 22 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/a-perfect-simcity/</guid>
+      <description>After 35 years of playing SimCity, I still could not say what makes a &amp;quot;Perfect&amp;quot; city. An evaluation screen displays a Score of 0 to 1000, and I struggled to reach 900 and never understood its factors. Discovering these factors by play is the fun of a simulation game, and this one has the advantage that the source code is also available.&#xA;Don Hopkins has kept FOSS ports of the 1989 game alive as Micropolis and MicropolisCore, rules intact.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ssh on Articles</title>
+    <link>https://www.jeffquast.com/tags/ssh/</link>
+    <description>Recent content in Ssh on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 25 Jan 2015 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/ssh/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Releasing x/84 v2.0</title>
+      <link>https://www.jeffquast.com/post/releasing-x84-2.0/</link>
+      <pubDate>Sun, 25 Jan 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/releasing-x84-2.0/</guid>
+      <description>It&#39;s been a long year of contributions to my Open Source project, x/84, with well over 1,000 commits since last release. What is it? From the documentation:&#xA;The primary purpose of x/84 is to provide a server framework for building environments that emulate the feeling of an era that predates the world wide web. It may be used for developing a classic bulletin board system (BBS) – one is provided as the ‘default’ scripting layer.</description>
+    </item>
+  </channel>
+</rss>

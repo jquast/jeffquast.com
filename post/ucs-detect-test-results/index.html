@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Terminal Emulators Battle Royale – Unicode Edition! &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    14. December 2023
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Terminal Emulators Battle Royale – Unicode Edition!</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>It turns out that Unicode support in Terminals is a lot more difficult than it
+first appears. A quick overview of special support for Unicode characters in
+Terminals:</p>
+<ul class="simple">
+<li>&quot;Wide&quot; or &quot;<a class="reference external" href="https://en.wikipedia.org/wiki/Halfwidth_and_fullwidth_forms#In_Unicode">Fullwidth</a>&quot; characters, particularly for East Asian languages and
+emojis, are codepoints that occupy two cells in a terminal instead of one.</li>
+<li>&quot;Zero&quot; width <a class="reference external" href="https://en.wikipedia.org/wiki/Combining_character">combining</a> characters used in languages such as Arabic, Hebrew,
+or Hindi do not occupy any cells themselves; instead, they modify the previous
+character.</li>
+<li>&quot;Zero Width Joiner&quot; (ZWJ <a class="reference external" href="https://codepoints.net/U+200D">U+200D</a>) reduces and combines many codepoints into
+a single emoji.  This is similar to <a class="reference external" href="https://en.wikipedia.org/wiki/Combining_character">combining</a>, but encoded in a completely
+different way.</li>
+<li>&quot;Variation Selector-16&quot; (VS-16 <a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a>) is a special character that, for
+specific &quot;Narrow&quot; emojis consuming one cell, causes them to become &quot;Wide&quot;,
+consuming two cells.</li>
+</ul>
+<p>I share maintenance of the python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> library, which is responsible for
+determining the printable width of a string when displayed to a terminal. I
+worked hard to close all open issues, adding support for VS-16, ZWJ, and several
+bug fixes to the Zero-Width table definitions.</p>
+<p>Additionally, I authored a <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a> of how the Python wcwidth library
+measures characters.  Then, I updated the python <a class="reference external" href="https://github.com/jquast/ucs-detect">ucs-detect</a> tool to
+systematically asses terminal emulators for their compliance with the
+specification.</p>
+<p>Finally, I have <a class="reference external" href="https://ucs-detect.readthedocs.io/results.html">published results</a> for the most popular terminal emulators on
+Linux, macOS, and Windows.  This article is a summary of my findings.</p>
+<div class="section" id="wide-character-support">
+<h2>Wide Character support</h2>
+<p>Across all unicode capabilities tested, Wide character support is best. This is
+likely attributed to the widespread adoption of emojis, which are treated as wide
+characters, generating interest across developers and users of <em>all</em> languages.</p>
+<p>While all tested terminals demonstrate support for wide characters, there are
+variations in the Unicode versions they support. Notably, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Konsole.html">Konsole</a>, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/iTerm2.html">iTerm2</a>,
+and Kovid Goyal's <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/KovidGoyalskitty.html">kitty</a> support wide characters up to Unicode release version
+15.0.0 (2022). In contrast, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Hyper.html">Hyper</a> and Visual Studio Code, both built on
+<a class="reference external" href="http://xtermjs.org/">xterm.js</a>, provide support only up to Unicode release 12.1.0 (2019).</p>
+<p>This means that these wide characters take up 1 cell instead of 2, often
+occluded by the next character.</p>
+<img alt="/images/hyper-wide.png" src="https://www.jeffquast.com/images/hyper-wide.png" />
+<p>Pictured here in <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Hyper.html">Hyper</a> terminal, the Python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> developer tool
+<a class="reference external" href="https://github.com/jquast/wcwidth/blob/master/bin/wcwidth-browser.py">wcwidth-browser.py</a> shows several Wide Emoji mistakenly displayed as Narrow
+instead of Wide, due to out-of-date code tables in <a class="reference external" href="http://xtermjs.org/">xterm.js</a>, causing
+some to be partially occluded by the Pipe character (<tt class="docutils literal">|</tt>).</p>
+<p>The Python wcwidth project <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a> describes Wide characters as:</p>
+<pre class="literal-block">
+&gt; Any character defined by East Asian Fullwidth (F)
+&gt; or Wide (W) properties in EastAsianWidth txt
+&gt; files, except those that are defined by the
+&gt; Category codes of Nonspacing Mark (Mn) and
+&gt; Spacing Mark (Mc).
+</pre>
+<p>The &quot;except&quot; clarification is needed, as there are several characters officially
+categorized as Wide or Fullwidth, but contradictory definitions of Zero by other
+data files!</p>
+<p>The definition continues:</p>
+<pre class="literal-block">
+&gt; Any characters of Modifier Symbol category,
+&gt; 'Sk' where 'FULLWIDTH' is present in comment
+&gt; of unicode data file, aprox. 3 characters.
+</pre>
+<p>The definition is further expanded to include any characters falling within the
+Modifier Symbol 'Sk' category, specifically those with 'FULLWIDTH' mentioned in
+the comment field of the Unicode data file—approximately three characters in
+total.</p>
+<p>This clause is crucial for a small set of characters from the modifier symbol
+category that, while not officially designated as Fullwidth or Wide, indeed
+exhibit these properties. Detecting these characters necessitates parsing the
+comment field of the data files.</p>
+<p>The &quot;Modifier Symbol&quot; category is a strange category. It is a set of combining
+characters that <strong>do not</strong> act as combining characters, they are for lone display,
+<strong>except</strong> for the Emoji Modifier Fitzpatrick codepoints, which modify the
+skin tone of the preceding Emoji in sequence, making it a kind of <a class="reference external" href="https://en.wikipedia.org/wiki/Combining_character">combining</a>
+character unlike all other characters of this category.</p>
+<p>How difficult!  The Unicode.org data files present contradictory
+categorizations. It's no wonder that developers, even those that strive for full
+compliance, can still encounter difficulty in accurately categorizing a small
+percentage of characters.</p>
+</div>
+<div class="section" id="zero-width">
+<h2>Zero Width</h2>
+<p>Testing support for Zero Width characters poses a particular challenge. While it
+may be possible to combine some combining characters with any other Unicode
+characters, like <a class="reference external" href="https://codepoints.net/U+0309">U+0309</a> &quot;Combining Hook
+Above&quot; with box drawing character <a class="reference external" href="https://codepoints.net/U+2532">U+2532</a>:</p>
+<pre class="literal-block">
+&gt;          ┲̉
+</pre>
+<p>Hoever, this is not the case for <em>most</em> combining characters, which can only
+combine with specific characters.  For instance, <a class="reference external" href="https://codepoints.net/U+094D">U+094D</a> &quot;Devanagari Sign Virama&quot; successfully combines
+with an appropriate Devanagari letter, like <a class="reference external" href="https://codepoints.net/U+0915">U+0915</a> &quot;Devanagari Letter Ka&quot;:</p>
+<pre class="literal-block">
+&gt;           क्
+</pre>
+<p>However, it fails to combine for non-Devanagari letters, such as <a class="reference external" href="https://codepoints.net/U+0061">U+0061</a> &quot;Latin Small Letter A&quot;:</p>
+<pre class="literal-block">
+&gt;           a्
+</pre>
+<p>The &quot;dotted donut&quot; depicted after &quot;Latin Small Letter A&quot; is used as a
+placeholder for these illegal combinations.</p>
+<img alt="/images/iterm2-combining-latin.png" src="https://www.jeffquast.com/images/iterm2-combining-latin.png" />
+<p>Depicted here in <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/iTerm2.html">iTerm2</a> are several combining characters after
+<a class="reference external" href="https://codepoints.net/U+0007">U+0007</a> &quot;Latin Small Letter O&quot;, where many
+fail to combine, resulting in the display of a &quot;dotted donut&quot;.</p>
+<p>To explore and visualize combining characters in a naive manner, you can use the
+developer tool <a class="reference external" href="https://github.com/jquast/wcwidth/blob/master/bin/wcwidth-browser.py">wcwidth-browser.py</a> from the Python wcwidth repository. Press 'c'
+after launch or use the CLI argument <tt class="docutils literal"><span class="pre">--combining</span></tt>. However, this tool serves
+primarily to demonstrate that naive combining is not feasible for a vast number
+of characters.</p>
+<div class="section" id="a-rosetta-stone">
+<h3>A Rosetta Stone?</h3>
+<p>The Universal Declaration of Human Rights (<a class="reference external" href="https://unicode.org/udhr/index.html">UDHR</a>) is a remarkable document
+translated to over 500 languages. The <a class="reference external" href="https://unicode.org/udhr/index.html">UDHR</a> Unicode project curates a collection
+of these translations, offering a valuable resource for testing support of
+Zero-Width characters.</p>
+<p>Outside of Emoji, we really only care about whether any particular language is
+supported, and for many languages, Zero-Width characters are necessary to
+properly write them.</p>
+<p>Using the <a class="reference external" href="https://github.com/jquast/ucs-detect">ucs-detect</a> tool to display phrases from <a class="reference external" href="https://unicode.org/udhr/index.html">UDHR</a> in each language and
+measuring the displayed width, we can conduct a comprehensive test for
+Zero-Width character support of each Terminal by Language.</p>
+</div>
+<div class="section" id="zero-width-results">
+<h3>Zero Width Results</h3>
+<p>The Windows-only terminals, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Terminalexe.html">Terminal.exe</a>, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/cmdexe.html">cmd.exe</a>, and <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/ConsoleZ.html">ConsoleZ</a>,
+as well as the cross-platform <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/ExtratermQt.html">ExtraTermQt</a> and for-pay commercial <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/zoc.html">zoc</a>
+terminal all fail to correctly display many Zero-Width characters, failing
+for approximately 100 of the world's languages.</p>
+<p>The common error of these terminals is that they account category codes
+Nonspacing Mark (Mn) and Spacing Mark (Mc) as Narrow instead of Zero width.</p>
+<p>One example of the Hindi language from <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/ConsoleZ.html">ConsoleZ</a> where the <a class="reference external" href="https://codepoints.net/U+093e">U+093e</a>
+of 'Mc' category is incorrectly measured as Narrow:</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="44%" />
+<col width="10%" />
+<col width="11%" />
+<col width="10%" />
+<col width="26%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Codepoint</th>
+<th class="head">Python</th>
+<th class="head">Category</th>
+<th class="head">wcwidth</th>
+<th class="head">Name</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td><a class="reference external" href="https://codepoints.net/U+092E">U+092E</a></td>
+<td>'\u092e'</td>
+<td>Lo</td>
+<td>1</td>
+<td>DEVANAGARI LETTER MA</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+093e">U+093e</a></td>
+<td>'\u093e'</td>
+<td>Mc</td>
+<td>0</td>
+<td>DEVANAGARI VOWEL SIGN AA</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+0928">U+0928</a></td>
+<td>'\u0928'</td>
+<td>Lo</td>
+<td>1</td>
+<td>DEVANAGARI LETTER NA</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+0935">U+0935</a></td>
+<td>'\u0935'</td>
+<td>Lo</td>
+<td>1</td>
+<td>DEVANAGARI LETTER VA</td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li>python <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcwidth.wcswidth()</a> measures width 3, while <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/ConsoleZ.html">ConsoleZ</a> measures width 4.</li>
+</ul>
+<p>And another, of the Vietnamese language, from Microsoft's <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Terminalexe.html">Terminal.exe</a>, where
+<a class="reference external" href="https://codepoints.net/U+0300">U+0300</a> &quot;Combining Grave Accent&quot; of the 'Mn'
+Category is incorrectly measured as Narrow:</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="45%" />
+<col width="10%" />
+<col width="11%" />
+<col width="10%" />
+<col width="24%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Codepoint</th>
+<th class="head">Python</th>
+<th class="head">Category</th>
+<th class="head">wcwidth</th>
+<th class="head">Name</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td><a class="reference external" href="https://codepoints.net/U+0074">U+0074</a></td>
+<td>'t'</td>
+<td>Ll</td>
+<td>1</td>
+<td>LATIN SMALL LETTER T</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+006F">U+006F</a></td>
+<td>'o'</td>
+<td>Ll</td>
+<td>1</td>
+<td>LATIN SMALL LETTER O</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+0061">U+0061</a></td>
+<td>'a'</td>
+<td>Ll</td>
+<td>1</td>
+<td>LATIN SMALL LETTER A</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+0300">U+0300</a></td>
+<td>'\u0300'</td>
+<td>Mn</td>
+<td>0</td>
+<td>COMBINING GRAVE ACCENT</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+006E">U+006E</a></td>
+<td>'n'</td>
+<td>Ll</td>
+<td>1</td>
+<td>LATIN SMALL LETTER N</td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li>python <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcwidth.wcswidth()</a> measures width 4, while Microsoft's
+<a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/Terminalexe.html">Terminal.exe</a> measures width 5.</li>
+</ul>
+<p>It is understandable that these category codes are not considered for Zero-Width
+support by so many other wcwidth and terminal developers. Unicode.org documents
+make only general statements about the purpose of these categories and they do
+not make any direct statements about Terminal Emulators. Developers must then
+seek for answers among thousands of pages of documents that can be cryptic and
+verbose.  Without a search engine and a &quot;hunch&quot;, it would be very difficult to
+discover naturally!</p>
+<p>From Standard <a class="reference external" href="https://www.unicode.org/reports/tr24/#Nonspacing_Marks">Annex #24</a> Unicode Script Property:</p>
+<pre class="literal-block">
+&gt; Implementations that determine the boundaries
+&gt; between characters of given scripts should never
+&gt; break between a combining mark (a character with
+&gt; General_Category value of Mc, Mn or Me)
+</pre>
+<p>And, from Unicode Standard <a class="reference external" href="https://www.unicode.org/reports/tr14/#DescriptionOfProperties">Annex #14</a> Unicode Line Breaking Algorithm:</p>
+<pre class="literal-block">
+&gt; The CM line break class includes all combining
+&gt; characters with General_Category Mc, Me, and Mn,
+&gt; unless listed explicitly elsewhere. This includes
+&gt; viramas that don’t have line break class VI or VF.
+</pre>
+</div>
+</div>
+<div class="section" id="variation-selector-16">
+<h2>Variation Selector-16</h2>
+<p><a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a> &quot;Variation Selector-16&quot; is peculiar.</p>
+<p>I suspect it is some kind of &quot;fixup&quot; or compatibility sequence for the earliest
+emojis. These emojis may be displayed in either &quot;text&quot; or &quot;emoji&quot; style, and
+default to &quot;text&quot; style. In &quot;text&quot; style, emojis should appear without color in
+a single cell (Narrow), while in &quot;emoji&quot; style, they should display in color and
+occupy two cells (Wide).</p>
+<p>Despite this distinction, very few fonts effectively differentiate between the two
+styles, often rendering both types in color. When not in sequence with <a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a>
+&quot;Variation Selector-16&quot;, they are occluded by any next character.</p>
+<p>For example, <a class="reference external" href="https://codepoints.net/U+23F1">U+23F1</a> &quot;Stopwatch&quot;:</p>
+<img alt="/images/iterm2-stopwatch-without-vs16.png" src="https://www.jeffquast.com/images/iterm2-stopwatch-without-vs16.png" />
+<p>Depicted here in <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/iTerm2.html">iTerm2</a> is a single  <a class="reference external" href="https://codepoints.net/U+23F1">U+23F1</a>
+&quot;Stopwatch&quot; character partially occluded by any next character. Surprisingly,
+this is the correct behavior of a terminal when <a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a> &quot;Variation
+Selector-16&quot; is not in sequence.</p>
+<p>From Python wcwidth <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a> on Wide characters:</p>
+<pre class="literal-block">
+&gt; Any character in sequence with `U+FE0F`_
+&gt; (Variation Selector 16) defined by Emoji
+&gt; Variation Sequences txt as ``emoji style``.
+</pre>
+<p>A list of such characters is found in <a class="reference external" href="https://unicode.org/Public/15.1.0/ucd/emoji/emoji-variation-sequences.txt">emoji-variation-sequence.txt</a>.</p>
+<div class="section" id="vs-16-results">
+<h3>VS-16 Results</h3>
+<p>Out of the 23 terminals subjected to testing, only 7 demonstrated correct behavior by
+displaying these emojis as &quot;Wide&quot; characters when combined with VS-16 in sequence.</p>
+<p>Remarkably, I found scarce documentation, if any, about VS-16 and its effects in
+terminals.  The absence of documentation on this matter was the primary motivation
+for writing this article.</p>
+<p><a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/WezTerm.html">Wezterm</a>, for example, excels in complying with all other Unicode specifications
+outlined in this article and tested by <a class="reference external" href="https://github.com/jquast/ucs-detect">ucs-detect</a>. However, like 16 other
+terminals tested, it falls short in supporting VS-16. These emojis are
+consistently occluded by the next character, even when in sequence with VS-16.</p>
+<img alt="/images/wezterm-vs16.png" src="https://www.jeffquast.com/images/wezterm-vs16.png" />
+<p>Depicted here in <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/WezTerm.html">Wezterm</a> is <a class="reference external" href="https://codepoints.net/U+23F1">U+23F1</a>
+&quot;Stopwatch&quot; followed in sequence by <a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a> &quot;Variation Selector-16&quot;. However,
+the stopwatch is displayed as Narrow. Wezterm does however do a good job of
+scaling the font to fit within a single cell, while most other terminals cause
+it to be partially occluded by any next character.</p>
+</div>
+</div>
+<div class="section" id="emoji-zwj">
+<h2>Emoji ZWJ</h2>
+<p><a class="reference external" href="https://codepoints.net/U+200D">U+200D</a> &quot;Zero Width Joiner&quot; is a special character facilitating the reduction
+of multiple emojis into a single representation that embodies their combination.
+This feature resembles a special case of <a class="reference external" href="https://en.wikipedia.org/wiki/Combining_character">combining</a>, but it is encoded in a
+completely different manner.</p>
+<p>The Python wcwidth <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a> on &quot;Width of 0&quot; reads:</p>
+<pre class="literal-block">
+&gt; Any character following a ZWJ (U+200D) when
+&gt; in sequence by function wcwidth.wcswidth().
+</pre>
+<p>An instance of a terminal lacking ZWJ support is Kovid Goyal’s <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/KovidGoyalskitty.html">kitty</a>. It's
+important to note that this terminal should not be confused with KiTTY, another
+terminal emulator sharing a similar name but predating it by 14 years.
+Mr. Goyal expresses <a class="reference external" href="https://github.com/kovidgoyal/kitty/issues/9#issuecomment-418566309">particular hostility</a> about
+this naming conflict.</p>
+<table border="1" class="docutils">
+<colgroup>
+<col width="48%" />
+<col width="13%" />
+<col width="10%" />
+<col width="9%" />
+<col width="21%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Codepoint</th>
+<th class="head">Python</th>
+<th class="head">Category</th>
+<th class="head">wcwidth</th>
+<th class="head">Name</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td><a class="reference external" href="https://codepoints.net/U+0001F9D1">U+0001F9D1</a></td>
+<td>'\U0001f9d1'</td>
+<td>So</td>
+<td>2</td>
+<td>ADULT</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+200D">U+200D</a></td>
+<td>'\u200d'</td>
+<td>Cf</td>
+<td>0</td>
+<td>ZERO WIDTH JOINER</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+0001F9BC">U+0001F9BC</a></td>
+<td>'\U0001f9bc'</td>
+<td>So</td>
+<td>2</td>
+<td>MOTORIZED WHEELCHAIR</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+200D">U+200D</a></td>
+<td>'\u200d'</td>
+<td>Cf</td>
+<td>0</td>
+<td>ZERO WIDTH JOINER</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+27A1">U+27A1</a></td>
+<td>'\u27a1'</td>
+<td>So</td>
+<td>1</td>
+<td>BLACK RIGHTWARDS ARROW</td>
+</tr>
+<tr><td><a class="reference external" href="https://codepoints.net/U+FE0F">U+FE0F</a></td>
+<td>'\ufe0f'</td>
+<td>Mn</td>
+<td>0</td>
+<td>VARIATION SELECTOR-16</td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li>python <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcwidth.wcswidth()</a> measures width 2, while Kovid Goyal's <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/KovidGoyalskitty.html">kitty</a>
+measures width 6.</li>
+</ul>
+<img alt="/images/kitty-zwj.png" src="https://www.jeffquast.com/images/kitty-zwj.png" />
+<p>In this <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/KovidGoyalskitty.html">kitty</a> example, the depicted sequence is expected to measure a width of 2.
+However, <a class="reference external" href="https://ucs-detect.readthedocs.io/sw_results/KovidGoyalskitty.html">kitty</a> measures it as 6 because it does not interpret the Zero Width
+Joiner character to reduce the three wide characters into one.</p>
+</div>
+<div class="section" id="concluding-remarks">
+<h2>Concluding remarks</h2>
+<p>I intend to use this article as a reference when filing bug reports in open
+source projects. I hope you appreciate the effort invested in writing a clear
+<a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a> within the python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> library and the <a class="reference external" href="https://github.com/jquast/ucs-detect">ucs-detect</a> tool,
+systematically testing terminals for compliance with the specification.</p>
+<p>Additionally, it is worth nothing that the python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> project
+systematically generates code lookup tables for Wide, Zero-Width, and VS-16
+sequences. These tables are created using <a class="reference external" href="https://github.com/jquast/wcwidth/blob/master/bin/update-tables.py">update-tables.py</a>, which fetches
+the latest data from unicode.org. The project utilizes jinja2 templates to
+transform that data into Python code.</p>
+<p>This can be easily extended for languages like C/C++, Rust, Ruby, Go, or any
+other.  Feel free to contribute new code templates to Python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> project for
+seamless integration with your preferred language.</p>
+<p>Finally, I strongly advocate for Python to internally implement some version of
+Python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a>. Functions like <a class="reference external" href="https://docs.python.org/3/library/stdtypes.html#str.ljust">str.ljust()</a>, <a class="reference external" href="https://docs.python.org/3/library/textwrap.html#textwrap.wrap">textwrap.wrap()</a>, or format strings
+such as <tt class="docutils literal"><span class="pre">f'{my_string:&lt;{width}}'</span></tt> should inherently account for the width of
+non-ascii characters when formatting strings.  Presently, these functions rely
+solely on the <strong>count</strong> of characters without understanding their printed width.
+I believe this adversely affects many developers who discover 'the hard way'
+that an external library is necessary.  Given that Python <a class="reference external" href="https://github.com/jquast/wcwidth">wcwidth</a> is downloaded over
+50 million times per month, incorporating this functionality into Python should
+be a sound and economically sensible decision.</p>
+<p>I've discovered a Draft standard for C++, <a class="reference external" href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2019/p1868r0.html">P1868R0</a> that proposes adding this
+support, and I wholeheartedly endorse this direction. While I'm unsure of its
+acceptance, I'm inclined to submit a similar proposal for the Python language
+(<a class="reference external" href="https://github.com/jquast/wcwidth/issues/94">Issue #94</a>). Equipped with a concise <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">Specification</a>, I encourage fellow
+developers to embark on similar initiatives for all modern programming
+languages.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/u4_engine/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/terminal_wcwidth_solution/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

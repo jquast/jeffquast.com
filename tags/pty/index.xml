@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Pty on Articles</title>
+    <link>https://www.jeffquast.com/tags/pty/</link>
+    <description>Recent content in Pty on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 27 Oct 2015 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/pty/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Automation and pty(4)</title>
+      <link>https://www.jeffquast.com/post/terminal_1/</link>
+      <pubDate>Tue, 27 Oct 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_1/</guid>
+      <description>Terminal Programming with Python series 1: Automation and pty(4)&#xA;Introduction Any command-line UNIX interface may be automated.&#xA;This article will demonstrate the use of pseudo-terminals, which cause programs to believe they are attached to a terminal, even when they are not!&#xA;At first, fooling programs into beleiving they are attached to a terminal may not seem useful, but it is used in a wide variety of software solutions. This programming technique is indespensible in automation and testing fields.</description>
+    </item>
+  </channel>
+</rss>

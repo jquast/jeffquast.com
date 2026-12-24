@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Perfecting Terminal Character Width Using Correction Tables &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    7. June 2026
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Perfecting Terminal Character Width Using Correction Tables</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction
+tables make near-perfect accuracy possible.</p>
+<p>In past years, I have published a <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">specification</a> of Python wcwidth, and Kovid Goyal has published
+<a class="reference external" href="https://sw.kovidgoyal.net/kitty/text-sizing-protocol/#the-algorithm-for-splitting-text-into-cells">&quot;The algorithm for splitting text into cells&quot;</a> as part of the Kitty Text Sizing protocol.</p>
+<p>Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode
+standards, such as whether emoji should be supported at all, down to the very fine details
+of individual codepoints, categories, and grapheme widths.</p>
+<p>We continue to await Fraser Gordon of the Unicode Text Terminal Working Group to publish standards.
+After 12 and 6 years of improving the Python <a class="reference external" href="https://wcwidth.readthedocs.io/">wcwidth</a> and <a class="reference external" href="https://ucs-detect.readthedocs.io/intro.html#problem">ucs-detect</a> libraries, I suggest the &quot;Terminal Unicode
+Width&quot; problem cannot be solved by clear specification, implementation, and compliance reporting
+alone.</p>
+<div class="section" id="modelike-2027">
+<h2>Modelike 2027</h2>
+<p>The design of DEC Private Mode 2027 (<a class="reference external" href="https://github.com/contour-terminal/terminal-unicode-core/blob/master/spec/terminal-unicode-core.tex">Grapheme Clustering</a>, 2021) is a binary indicator of whether
+a terminal reports to support grapheme clustering.  Hashimoto's <a class="reference external" href="https://mitchellh.com/writing/grapheme-clusters-in-terminals">Grapheme Clusters and Terminal
+Emulators</a> (2023) explains the mode plainly for a single Emoji with ZWJ example.</p>
+<p>But grapheme support is <em>not</em> a binary indicator of terminal width measurements. With <tt class="docutils literal"><span class="pre">ucs-detect</span></tt>, I
+have measured:</p>
+<ul class="simple">
+<li>23 implementations of which codepoints are Wide (WIDE).</li>
+<li>21 implementations of language grapheme support (LANG).</li>
+<li>19 implementations of complex emoji joined with a Zero-Width Joiner (ZWJ): 👩🏻‍❤‍💋‍👩🏿.</li>
+<li>7 and 6 implementations of widths of emojis combined with Variation Selector-15 and 16: ❤️.</li>
+<li>2 implementations of standalone Fitzpatrick (SFZ): 🏻🏼🏽🏾🏿</li>
+<li>2 implementations of standalone Regional Indicators (SRI): 🇸.</li>
+<li>2 implementations of Zero-Width for invisible Format characters (Cf).</li>
+</ul>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://www.jeffquast.com/images/mode2027nosupport-zwj-errors.png"><img alt="/images/mode2027nosupport-zwj-errors.png" src="https://www.jeffquast.com/images/mode2027nosupport-zwj-errors.png" /></a>
+<p class="caption">Linux screenshots XTerm, Gnome, Konsole, and Rio without Mode 2027 support</p>
+</div>
+<p>Among terminals enabled for mode 2027, there is still some variance, though mild:</p>
+<ul class="simple">
+<li>6 implementations of language grapheme support (LANG).</li>
+<li>5 implementations of which characters are Wide (WIDE).</li>
+<li>Contour measures 54 emoji with Zero-Width Joiners (ZWJ) as Narrow instead of Wide.</li>
+<li>Contour and WezTerm are missing Variation-Selector 16 (VS16) support for <em>some</em> early emojis: #️*️0️1️2️3️4️5️6️7️8️9️</li>
+<li>foot, WezTerm, and Windows Terminal measure standalone Regional Indicators (SRI) as Narrow instead of Wide.</li>
+<li>foot and Windows Terminal measure Fitzpatrick modifiers (🏻🏼🏽🏾🏿) as width of 1 instead of 2.</li>
+<li>14 Format characters (Category Cf) are in dispute as width 1 or 0 for many terminals.</li>
+</ul>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://www.jeffquast.com/images/mode2027-zwj-errors.png"><img alt="/images/mode2027-zwj-errors.png" src="https://www.jeffquast.com/images/mode2027-zwj-errors.png" /></a>
+<p class="caption">Linux screenshots of Mode 2027-enabled Ghostty, foot, WezTerm, and Contour</p>
+</div>
+<p>Varying feature and version support levels of Unicode are likely to expand and diversify over time.
+The results of <tt class="docutils literal"><span class="pre">ucs-detect</span></tt> show that any specialized &quot;with or without&quot; grapheme width function is
+not reasonable. My answer is <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcstwidth">wcstwidth()</a>, which corrects width measurements for the terminal in use.</p>
+</div>
+<div class="section" id="correction-tables">
+<h2>Correction Tables</h2>
+<p>My most important work this year is the new <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcstwidth">wcstwidth()</a> function, a variant of the Python wcwidth
+library <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcswidth()</a> function that provides <strong>corrected width</strong> measurements <strong>by the terminal
+software</strong> used to call it.</p>
+<p>This is made possible by <tt class="docutils literal"><span class="pre">ucs-detect</span></tt>, which across approximately 35 terminals reports every
+measurement that deviates from wcwidth's specification; <tt class="docutils literal">wcstwidth()</tt> makes use of this data in
+the form of &quot;correction tables&quot; to return a &quot;corrected&quot; measurement:</p>
+<pre class="code python literal-block">
+<span class="operator">&gt;&gt;&gt;</span> <span class="keyword namespace">import</span> <span class="name namespace">wcwidth</span><span class="whitespace">
+</span><span class="operator">&gt;&gt;&gt;</span> <span class="name">wcwidth</span><span class="operator">.</span><span class="name">wcwidth</span><span class="punctuation">(</span><span class="literal string single">'🧟‍♂'</span><span class="punctuation">)</span><span class="whitespace">
+</span><span class="literal number integer">2</span><span class="whitespace">
+</span><span class="operator">&gt;&gt;&gt;</span> <span class="name">wcwidth</span><span class="operator">.</span><span class="name">wcstwidth</span><span class="punctuation">(</span><span class="literal string single">'🧟‍♂'</span><span class="punctuation">,</span> <span class="name">term_program</span><span class="operator">=</span><span class="literal string single">'VTE'</span><span class="punctuation">)</span><span class="whitespace">
+</span><span class="literal number integer">8</span>
+</pre>
+<p>This work is needed at least until the Kitty Text Sizing Protocol is supported by a majority of
+terminals, or until the Unicode Terminal WG begins to publish standards that are then also adopted
+by a majority of terminals.</p>
+<p>In <a class="reference external" href="https://movq.de/blog/postings/2026-05-29/0/POSTING-en.html">movwin: My (unpublished) TUI
+framework</a> movq wrote</p>
+<blockquote>
+movwin must know how many cells in the terminal a Unicode sequence will (probably) occupy. The big
+problem here is that this depends on the terminal, so it can't ever be perfect.</blockquote>
+<p>Challenge accepted: I propose that it <strong>can</strong> be perfect!</p>
+</div>
+<div class="section" id="kitty-text-sizing-protocol">
+<h2>Kitty Text Sizing Protocol</h2>
+<p>A complementary general-purpose solution to the sizing problem is the <a class="reference external" href="&lt;https://sw.kovidgoyal.net/kitty/text-sizing-protocol/&gt;">Kitty Text Sizing Protocol</a> (KTSP).
+By surrounding the text with a KTSP sequence, reliable width presentation of graphemes beyond 2
+cells is possible:</p>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://www.jeffquast.com/images/ktsp-virama-width-4-corrected.png"><img alt="/images/ktsp-virama-width-4-corrected.png" src="https://www.jeffquast.com/images/ktsp-virama-width-4-corrected.png" /></a>
+<p class="caption">Screenshot of the Python <a class="reference external" href="https://blessed.readthedocs.io/">blessed</a> library method <a class="reference external" href="https://blessed.readthedocs.io/en/latest/measuring.html#text-sizing">text_sized()</a> to correct a width of 4
+for a very wide Virama using the Kitty Text Sizing Protocol.</p>
+</div>
+<p>This technique of correcting for complex scripts using KTSP is written about in more detail in
+<a class="reference external" href="https://thottingal.in/blog/2026/03/22/complex-scripts-in-terminal/">Rendering complex scripts in terminal and OSC 66</a> (Thottingal, 2026).</p>
+<p>This is a very good solution for general text sizing issues in terminals; I hope to see it
+integrated into more TUI applications as a solution to the general problem of emoji/grapheme width
+in more REPLs, text editors, and terminals.</p>
+<p>I've integrated it into my own public projects, adding <a class="reference external" href="https://blessed.readthedocs.io/en/latest/measuring.html#text-sizing">does_text_sizing()</a> and <a class="reference external" href="https://blessed.readthedocs.io/en/latest/measuring.html#text-sizing">text_sized()</a> to the
+<tt class="docutils literal">blessed</tt> library to detect and construct KTSP sequences, updating the wcwidth library's
+<a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.width">width()</a> function to measure width of text containing KTSP sequences, so that it may be aligned with any of
+the <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.center">center()</a>, <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.ljust">ljust()</a>, <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.rjust">rjust()</a> and high-level functions <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wrap">wrap()</a> and <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.clip">clip()</a>.</p>
+<p>I have also changed <tt class="docutils literal"><span class="pre">ucs-detect</span></tt> to report scores as '100' (perfect) for Unicode categories when KTSP is supported.</p>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://blessed.readthedocs.io/en/latest/examples.html#scroller-py"><img alt="https://dxtz6bzwq9sxx.cloudfront.net/blessed_text_sizing.gif" src="https://dxtz6bzwq9sxx.cloudfront.net/blessed_text_sizing.gif" /></a>
+<p class="caption"><tt class="docutils literal">blessed</tt> demonstration script, <tt class="docutils literal">scroller.py</tt> showing a classic demoscene scroller effect using the
+text sizing protocol</p>
+</div>
+</div>
+<div class="section" id="identification">
+<h2>Identification</h2>
+<p>There is one drawback: we can only provide corrections for terminals that can be identified.</p>
+<p>For terminals with a unique <tt class="docutils literal">TERM</tt> environment value, alacritty, contour, foot, rio, rxvt, screen,
+st, tmux, ghostty, and kitty, this is fairly reliable, as <tt class="docutils literal">TERM</tt> is forwarded over almost all
+protocols (SSH, Telnet, even rlogin), though some connections such as serial do not forward <tt class="docutils literal">TERM</tt>.</p>
+<p>The <tt class="docutils literal">TERM_PROGRAM</tt> environment variable uniquely identifies Apple Terminal, Hyper, iTerm.app,
+mintty, Tabby, terminology, vscode (xterm.js), WarpTerminal, and WezTerm. However, <tt class="docutils literal">TERM_PROGRAM</tt>
+is not forwarded over SSH without <a class="reference external" href="https://man7.org/linux/man-pages/man5/ssh_config.5.html">ssh_config(5)</a> <tt class="docutils literal">SendEnv</tt> and <a class="reference external" href="https://man7.org/linux/man-pages/man5/sshd_config.5.html">sshd_config(5)</a> <tt class="docutils literal">AcceptEnv</tt>
+configuration, so it is not reliable for remote connections.</p>
+<p>The most reliable method of identifying a terminal over any protocol is by querying <a class="reference external" href="https://terminalguide.namepad.de/attr/xtversion/">XTVERSION</a>
+(<tt class="docutils literal"><span class="pre">'\x1b[&gt;q'</span></tt>), supported by 21 terminals. PuTTY, Extraterm, and rxvt still respond to the older
+<a class="reference external" href="https://en.wikipedia.org/wiki/Enquiry_character">ENQ</a> (<tt class="docutils literal">'\05'</tt>) with an automatic &quot;answerback&quot; response. The <tt class="docutils literal">ENQ</tt> sequence is responsible for
+the confusing insert of a <tt class="docutils literal">PuTTYPuTTYPuTTYPuTTY</tt> into your shell prompt after accidentally
+displaying binary data.</p>
+<p>It is also possible to rapidly identify a terminal by querying the terminal with the Cursor Position
+Report sequence while using a binary-search of known Unicode measurement quirks.</p>
+</div>
+<div class="section" id="terminal-multiplexers">
+<h2>Terminal Multiplexers</h2>
+<p>Terminal multiplexers are excluded from offering correction tables for the same reason I exclude
+them from my personal workflow: their results are inconsistent depending on the host terminal
+and often confuse their cursor position.</p>
+<p><a class="reference external" href="https://ucs-detect.readthedocs.io/intro.html#problem">ucs-detect</a> tests these multiplexers using ghostty as a &quot;host terminal&quot;, but their displayed width
+and cursor location will vary depending on the host terminal, and automatic replies of the cursor
+position report can become mismatched to their actual position. This problem compounds in the
+complexity of its corruption and cursor placement.</p>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://www.jeffquast.com/images/zellij-cursor-position-misreport.png"><img alt="/images/zellij-cursor-position-misreport.png" src="https://www.jeffquast.com/images/zellij-cursor-position-misreport.png" /></a>
+<p class="caption">Alignment issues compound with terminal multiplexers.  Zellij's model of cursor position
+<em>reports</em> a width 1, while ghostty correctly <em>displays</em> a width of 2. Note the corruption of
+zellij's window border of the same line.</p>
+</div>
+</div>
+<div class="section" id="api-improvements">
+<h2>API improvements</h2>
+<p>The Python <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcswidth()</a> function strays from POSIX <a class="reference external" href="https://man7.org/linux/man-pages/man3/wcswidth.3.html">wcswidth(3)</a> definition:</p>
+<blockquote>
+This implementation differs from Markus Kuhn's original POSIX C implementation, in that this
+<tt class="docutils literal">wcswidth()</tt> processes grapheme strings returned by <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.iter_graphemes">iter_graphemes()</a> defined by <a class="reference external" href="https://unicode.org/reports/tr29/">Unicode
+Standard Annex #29</a>. POSIX <a class="reference external" href="https://man7.org/linux/man-pages/man3/wcswidth.3.html">wcswidth(3)</a> is not grapheme-aware and does not measure many kinds
+of emoji or complex scripts correctly.</blockquote>
+<p>The existing <tt class="docutils literal">wcswidth()</tt> interface is a natural fit to measure a series of codepoints by their
+grapheme boundaries. The context of surrounding codepoints is required to accurately measure them,
+and the grapheme boundary is a standards-defined break.</p>
+<p>POSIX <a class="reference external" href="https://man7.org/linux/man-pages/man3/wcwidth.3.html">wcwidth(3)</a> and <tt class="docutils literal">wcswidth(3)</tt> return <tt class="docutils literal"><span class="pre">-1</span></tt> for C0 and C1 control codes like <tt class="docutils literal">TAB</tt> or
+sequences beginning with <tt class="docutils literal">ESC</tt>.  This signals the caller to manage these &quot;terminal functions&quot;
+itself. In practice, many TUI applications just sum the results, discarding -1 values.</p>
+<p>After auditing all downstream uses of <tt class="docutils literal">wcswidth()</tt> regarding graphemes and the handling the
+possible -1 return values, <a class="reference external" href="https://github.com/jquast/wcwidth/issues/79#issuecomment-1741605552">I wrote</a>, &quot;about every downstream
+library has some issue with the POSIX wcwidth and wcswidth functions.&quot;</p>
+<p>I made several new releases to address common needs:</p>
+<ul class="simple">
+<li>An easy-to-use <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.width">width()</a> function as a wrapper around <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wcswidth">wcswidth()</a> capable of measuring most
+terminal control codes and sequences, like colors, bold, tabstops, and horizontal cursor movement.</li>
+<li>Text-justification functions <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.ljust">ljust()</a>, <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.rjust">rjust()</a>, <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.center">center()</a>, and the grapheme-aware function
+<a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.wrap">wrap()</a>, serving as drop-in replacements for Python standard functions.</li>
+<li><a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.strip_sequences">strip_sequences()</a> removes terminal escape sequences from text altogether.</li>
+<li><a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.clip">clip()</a> for substrings by <em>displayed column positions</em>.</li>
+<li><a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.iter_graphemes">iter_graphemes()</a> and <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.iter_sequences">iter_sequences()</a> for careful navigation of graphemes and terminal
+sequences as required by editors or REPLs with cursor control, and its complementary
+<a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.iter_graphemes_reverse">iter_graphemes_reverse()</a> and <a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.grapheme_boundary_before">grapheme_boundary_before()</a> functions for backward cursor
+control.</li>
+</ul>
+<p>I then suggested and contributed improvements to many downstream dependencies:
+<a class="reference external" href="https://github.com/peterbrittain/asciimatics/pull/396">asciimatics#396</a>,
+<a class="reference external" href="https://github.com/prettytable/prettytable/pull/440">prettytable#440</a>,
+<a class="reference external" href="https://github.com/prettytable/prettytable/pull/452">prettytable#452</a>,
+<a class="reference external" href="https://github.com/leviathan0992/Pylsy/pull/42">Pylsy#42</a>,
+<a class="reference external" href="https://github.com/selectel/pyte/pull/206">pyte#206</a>,
+<a class="reference external" href="https://github.com/bczsalba/pytermgui/pull/166">pytermgui#166</a>,
+<a class="reference external" href="https://github.com/rspeer/python-ftfy/pull/227">python-ftfy#227</a>,
+<a class="reference external" href="https://github.com/prompt-toolkit/python-prompt-toolkit/pull/2045">python-prompt-toolkit#2045</a>,
+<a class="reference external" href="https://github.com/Textualize/rich/pull/3956">rich#3956</a>,
+<a class="reference external" href="https://github.com/DenverCoder1/table2ascii/pull/137">table2ascii#137</a>,
+and <a class="reference external" href="https://github.com/urwid/urwid/pull/1100">urwid#1100</a>,</p>
+<div class="figure align-center">
+<a class="reference external image-reference" href="https://www.jeffquast.com/images/rich-before-and-after.png"><img alt="/images/rich-before-and-after.png" src="https://www.jeffquast.com/images/rich-before-and-after.png" /></a>
+<p class="caption">Before and after screenshots of <a class="reference external" href="https://github.com/Textualize/rich/pull/3956">rich#3956</a>.</p>
+</div>
+</div>
+<div class="section" id="setting-limits-on-grapheme-widths">
+<h2>Setting limits on Grapheme widths</h2>
+<p>Prior to wcwidth 0.8.0, a single grapheme could measure as wide as 3, 4, or even 5 cells. This
+was driven by a complex Virama conjunct algorithm for Brahmic scripts such as Javanese, where a
+sequence of consonant, virama, consonant, and combining mark (Mc) could accumulate width. The
+algorithm roughly matched web browser width of Virama.</p>
+<p><a class="reference external" href="https://ucs-detect.readthedocs.io/intro.html#problem">ucs-detect</a> testing of approximately 35 terminals revealed a clear pattern: most grapheme-aware
+terminals supporting Mode 2027 rarely advance a single grapheme beyond 2 cells. And so the
+<a class="reference external" href="https://wcwidth.readthedocs.io/en/latest/specs.html">specification</a> and implementation of wcwidth 0.8.0 have been updated with the rule, &quot;Any grapheme
+cluster width is limited to 2 cells since 0.8.0&quot; to match majority support.</p>
+<p>Crushing long Virama chains into two cells is often illegible. It is, nevertheless, a fair
+compromise for the typewriter and teletype cellular grid constraints of a terminal design.</p>
+</div>
+<div class="section" id="continuing-on">
+<h2>Continuing On</h2>
+<p>These correction tables have been years in the making. I hope they serve you well. If you'd like to
+browse unicode and the correction tables yourself, try <a class="reference external" href="https://ucs-detect.readthedocs.io/intro.html#ucs-browser">ucs-browser</a> and use <tt class="docutils literal">'t'</tt> hotkey to toggle
+correction tables:</p>
+<pre class="literal-block">
+uvx --from ucs-detect ucs-browser
+</pre>
+<p>If you found this work useful, please consider <a class="reference external" href="https://github.com/sponsors/jquast">sponsering</a> me on GitHub.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/a-perfect-simcity/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/state-of-terminal-emulation-2025/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

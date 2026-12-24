@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ReStructuredText on Articles</title>
+    <link>https://www.jeffquast.com/tags/restructuredtext/</link>
+    <description>Recent content in ReStructuredText on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 13 Feb 2016 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/restructuredtext/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Technical writing with sphinx</title>
+      <link>https://www.jeffquast.com/post/technical_writing_with_sphinx/</link>
+      <pubDate>Sat, 13 Feb 2016 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/technical_writing_with_sphinx/</guid>
+      <description>Good technical writing for a suitably complex python project, technical guide, or even a book, will require a supporting structure to sufficiently abstract the commands needed to check and compile it.&#xA;Writing a guidebook across a team of writers and developers, we can integrate sphinx, tox, and many other free tools and services. Many features of sphinx are listed on their Welcome page, but this article will focus on:</description>
+    </item>
+  </channel>
+</rss>

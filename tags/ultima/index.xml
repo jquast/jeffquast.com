@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ultima on Articles</title>
+    <link>https://www.jeffquast.com/tags/ultima/</link>
+    <description>Recent content in Ultima on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 12 Feb 2024 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/ultima/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ultima IV rewrite using Terminal Graphics</title>
+      <link>https://www.jeffquast.com/post/u4_engine/</link>
+      <pubDate>Mon, 12 Feb 2024 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/u4_engine/</guid>
+      <description>Ultima IV This past year, I restored an Apple ][e computer. One of the most iconic games for Apple ][ is Ultima IV, the fourth game of the Ultima series by Richard Garriott, who has an interesting story himself to say the least.&#xA;The most interesting aspect of Ultima IV is that the goal is directed internally to the character that you play. Instead of a typical &amp;quot;defeat this final boss&amp;quot; story, you must instead master the Eight Virtues for your character.</description>
+    </item>
+  </channel>
+</rss>

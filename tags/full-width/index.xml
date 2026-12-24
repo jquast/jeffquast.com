@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Full-Width on Articles</title>
+    <link>https://www.jeffquast.com/tags/full-width/</link>
+    <description>Recent content in Full-Width on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 07 Jun 2020 00:01:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/full-width/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Offering a solution for Terminal Wide Character issues</title>
+      <link>https://www.jeffquast.com/post/terminal_wcwidth_solution/</link>
+      <pubDate>Sun, 07 Jun 2020 00:01:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_wcwidth_solution/</guid>
+      <description>Note&#xA;Support for UNICODE_VERSION environment variable will likely be removed, please disregard this article. See https://github.com/jquast/wcwidth/issues/104 for more details.&#xA;Quicktro The printable length of most characters are equal to the number of cells they occupy on the screen: 1 character : 1 cell. However, there are categories of characters that occupy 2 cells (full-width), and others that occupy 0 cells (zero-width).&#xA;All popular terminals support displaying full and zero-width Unicode characters correctly.</description>
+    </item>
+  </channel>
+</rss>

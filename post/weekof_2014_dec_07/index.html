@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Week of Dec 07, 2014 &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    14. December 2014
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Week of Dec 07, 2014</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>Not much this week, just a suggestion to paramiko to remove the error
+<tt class="docutils literal">channel 0: rcvd big packet 32704, maxpack 16384</tt> written to stderr from
+openssh client when connecting to a paramiko server.  I spent a number of
+hours in openssh code and ssh rfc documents.  I wouldn't be surprised if it
+is ignored, especially as travis-ci build agent incidentally timed out
+making it appear as a failing test.  Regardless, it does get rid of a rather
+annoying error on openssh client side:</p>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/paramiko/paramiko">Paramiko</a>:  Honor openssh out max packet size <a class="reference external" href="https://github.com/paramiko/paramiko/pull/455">#455</a></li>
+</ul>
+<p>I did receive a number of contributions to my Telnet BBS project:</p>
+<ul class="simple">
+<li><a class="reference external" href="https://github.com/jquast/x84/">X/84</a>: sftp server, file browser <a class="reference external" href="https://github.com/jquast/x84/pull/145">#145</a></li>
+<li><a class="reference external" href="https://github.com/jquast/x84/">X/84</a>: Syncterm fix for display_banner and a cp437 switch for the tetris script <a class="reference external" href="https://github.com/jquast/x84/pull/143">#143</a> and <a class="reference external" href="https://github.com/jquast/x84/pull/144">#144</a></li>
+</ul>
+<p>We're hoping to polish out a 2.0 release soon.  I've been trying to do it for quite some time now, but having a difficult time finding the necessary free time.  The contributions from the community are very generous, but often wildly adding features without documenting or polishing or rounding out the configuration items.  I can't blame them, its hard to contribute laborious boring work, you only want to contribute the fun stuff you want yourself!</p>
+<p>I would hope this project may be used by somebody who does not know python at all, and may learn python through it, as at least one contributor has done before.  This gets especially more difficult as code size and complexity increases.  I really need to have some kind of &quot;hackathon&quot; to round out a release with well reviewed documentation at some point.</p>
+<p>X/84 has been getting more attention (as judged by github &quot;stars&quot; and irc chat) from the east-asian community (japanese, chinese) as well as eastern europe (cyrillic script) which I am very happy for.  I hope I can make some demonstrating Shift-JIS, KOI-8-R, BIG-E and other encoding support, but I would need their help to do translations, at least of a simple &quot;login&quot; and &quot;new user account&quot; prompts in their native language.</p>
+<p>Well-internationalized encoding support is something I worked very hard for from the beginning, totally rejecting the traditional &quot;bytes only&quot; perspective that the other bbs systems take.  I am happy that I did, I always imagined that the traditional mystic and synchronet software will continue to remain much more popular than X/84 in the united states, but X/84 will be far more popular in other countries due to its UTF-8 or native encoding language support that such americanized software lacks.  I find the remaining &quot;scene&quot; too americanized anyway, and frankly, the more interesting scene is in western europe such as sweden, finland, norway, and holland.  Americans are typically dumb jerks in comparison.</p>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/releasing-x84-2.0/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/hover-api/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Joyent Provisioning from Custom Image &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    9. December 2014
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Joyent Provisioning from Custom Image</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>As mentioned in another <a class="reference external" href="https://www.jeffquast.com/http://www.jeffquast.com/post/hover-api/">blog post</a>
+about abusing the Hover API, I am using <a class="reference external" href="https://www.joyent.com">joyent.com</a>
+to provision a Solaris build server agent.  I prepared an image with the
+service <tt class="docutils literal"><span class="pre">teamcity-agent</span></tt>, which, when enabled, will be ready to build any
+project build configurations which require <tt class="docutils literal">SunOs</tt>. As it is quite expensive
+to run a Solaris host on Joyent all year-long (several hundreds of dollars),
+I thought it worthwhile to spend at least a few hours to provision a compute
+instance for testing <a class="reference external" href="http://pexpect.readthedocs.org/">pexpect</a> builds
+on-demand through <a class="reference external" href="https://www.jetbrains.com/teamcity/">TeamCity</a>.</p>
+<p>This requires</p>
+<ul class="simple">
+<li>Provisioning new compute (may be done through the web interface)</li>
+<li><a class="reference internal" href="#create-a-custom-image-from-compute">Create a custom image from Compute</a>.</li>
+<li><a class="reference internal" href="#create-a-machine-instance-from-custom-image">Create a Machine instance from Custom Image</a>.</li>
+</ul>
+<div class="section" id="create-a-custom-image-from-compute">
+<h2>Create a custom image from Compute</h2>
+<p>With a Compute Instance tailored to support python builds and contain the
+TeamCity agent, I was able to create a TeamCity job to be executed manually
+to store a Custom Image for later provisioning, requiring:</p>
+<ul class="simple">
+<li><tt class="docutils literal"><span class="pre">%machine-uuid%</span></tt> - The UUID of the Computer instance</li>
+<li><tt class="docutils literal">%name%</tt> - The friendly-name from the Custom Image to be created</li>
+<li><tt class="docutils literal">%description%</tt> - The friendly description of the Image.</li>
+<li><tt class="docutils literal">%build.counter%</tt> - The image is versioned using the TeamCity build counter.</li>
+</ul>
+<pre class="literal-block">
+#!/bin/bash
+# https://apidocs.joyent.com/cloudapi/#CreateImageFromMachine
+set -e
+set -o pipefail
+
+[ -z $TEMP ] &amp;&amp; TEMP=/tmp
+
+output=$(mktemp $TEMP/createimagefrommachine.XXXX)
+sdc-createimagefrommachine \
+    --machine %machine-uuid% \
+    --name %name% \
+    --description &quot;%description%&quot; \
+    --imageVersion=&quot;1.%build.counter%&quot; \
+&gt; &quot;${output}&quot;
+
+image_id=$(json -a id &lt; &quot;${output}&quot;)
+state=$(json -a state &lt; &quot;${output}&quot;)
+if [ -z $image_id ]; then
+   echo &quot;Unable to determine image uuid.&quot;
+   echo &quot;Presumably, an error occurred. Please see program output:&quot;
+   cat &quot;${output}&quot;
+fi
+rm -f &quot;${output}&quot;
+
+while [ X&quot;$state&quot; != X&quot;active&quot; ]; do
+    echo &quot;Image state is $state&quot;
+    if [ X&quot;$state&quot; == X&quot;failed&quot; ]; then
+        sdc-getimage $image_id
+        exit 1
+    fi
+    sleep 10
+    state=$(sdc-getimage $image_id | json -a state)
+done
+
+echo &quot;Image state is ${state}&quot;
+echo &quot;Image UUID is ${image_uuid}
+</pre>
+</div>
+<div class="section" id="create-a-machine-instance-from-custom-image">
+<h2>Create a Machine instance from Custom Image</h2>
+<p>With the custom image requirement satisfied, you need only provide</p>
+<ul class="simple">
+<li><tt class="docutils literal"><span class="pre">%image-name%</span></tt> - the friendly-name used for the base image to provision.</li>
+<li><tt class="docutils literal">%name%</tt> - the friendly-name used to provision the instance (<tt class="docutils literal">sunos.pexpect.org</tt>)</li>
+<li><tt class="docutils literal">%package%</tt> - the compute package name, indicating vCpu, memory, and disk resources.</li>
+</ul>
+<pre class="literal-block">
+#!/bin/bash
+# https://apidocs.joyent.com/cloudapi/#CreateMachine
+set -e
+set -o pipefail
+
+[ -z $TEMP ] &amp;&amp; TEMP=/tmp
+output=&quot;$(mktemp $TEMP/sdc-createmachine.XXXXXX)&quot;
+
+# First, discover if a machine by this name
+# is already been provisioned!
+sdc-listmachines | json -c 'this.name==&quot;'%name%'&quot;' &gt; &quot;${output}&quot;
+machine_id=$(json -a id &lt; &quot;${output}&quot;)
+
+if [ ! -z &quot;${machine_id}&quot; ]; then
+     echo &quot;A machine by this name has already been provisioned.&quot;
+else
+    # Given the package name (eg. g3-standard-0.25-smartos),
+    # discover the UUID.
+    package_uuid=$(sdc-listpackages \
+                   | json -a id \
+                          -c 'this.name==&quot;%package%&quot;')
+    if [ -z $package_uuid ]; then
+        echo &quot;No package found by name %package%&quot;
+        echo &quot;Available packages:&quot;
+        sdc-listpackages | json -a name
+        exit 1
+    fi
+
+    # Given the image name (eg. teamcity-agentbase),
+    # discover the UUID.
+    image_uuid=$(sdc-listimages --public=false \
+                 | json -a id \
+                        -c 'this.name==&quot;%image-name%&quot;')
+    if [ -z $image_uuid ]; then
+        echo &quot;No image found by name %image-name%&quot;
+        echo &quot;Available image names:&quot;
+        sdc-listimages --public=false | json -a name
+        exit 1
+    fi
+    echo &quot;image-id is ${image_uuid}&quot;
+
+    # Next, verify the image uuid is active
+    image_status=$(sdc-getimage ${image_uuid} | json -a state)
+    if [ X&quot;$image_status&quot; != X&quot;active&quot; ]; then
+        echo &quot;Expected image status should be 'active' but state=${image_status}&quot; 2&gt;&amp;1
+        echo &quot;Available images:&quot;
+        sdc-listimages --public=false
+        exit 1
+    fi
+
+    # finally, create the machine with the given
+    # image uuid and package uuid and optional name.
+    sdc-createmachine \
+        --image=${image_uuid} \
+        --enable-firewall=true \
+        --package=${package_uuid} \
+        --name=&quot;%name%&quot; \
+    &gt; &quot;${output}&quot;
+
+    machine_id=$(json &lt; &quot;${output}&quot; -a id)
+    if [ -z ${machine_id} ]; then
+        echo &quot;Failed to get machine uuid from sdc-createmachine.&quot;
+        echo &quot;Presumably, an error occurred. See program output:&quot;
+        cat &quot;${output}&quot;
+        rm -f &quot;${output}&quot;
+        exit 1
+    fi
+fi
+
+echo &quot;machine-id: ${machine_id}&quot;
+state=$(json -a state &lt; &quot;${output}&quot;)
+
+while [ X&quot;$state&quot; != X&quot;running&quot; ]; do
+    echo &quot;Machine state is $state&quot;
+    sleep 10
+    sdc-getmachine $machine_id &gt; &quot;${output}&quot;
+    state=$(json -a state &lt; &quot;${output}&quot;)
+done
+echo &quot;Machine state is ${state}&quot;
+
+primaryIp=$(json -a primaryIp &lt; &quot;${output}&quot;)
+if [ -z ${primaryIp} ]; then
+    echo &quot;Failed to get primaryIp from sdc-listmachines.&quot;
+    echo &quot;Presumably, an error occurred. Please see program output:&quot;
+    cat &quot;{$output}&quot;
+    rm -f &quot;${output}&quot;
+    exit 1
+fi
+rm -f &quot;${output}&quot;
+
+echo &quot;primaryIp is ${primaryIp}&quot;
+echo &quot;##teamcity[setParameter name='primaryIp' value='&quot;${primaryIp}&quot;']&quot;
+</pre>
+<div class="section" id="using-teamcity">
+<h3>Using TeamCity</h3>
+<p>JetBrains was kind enough to finally respond to my request for an Open Source
+Software license, which I certainly plan to take advantage of for all of my
+projects over the coming year.  As <a class="reference external" href="http://pexpect.readthedocs.org/">pexpect</a>
+is used as part of the <a class="reference external" href="http://ipython.org/">IPython</a> project, which JetBrains
+uses in their Commercially Licensed product
+<a class="reference external" href="https://www.jetbrains.com/pycharm/webhelp/ipython.html">PyCharm</a>
+it is good to see us mutually benefit by using their <a class="reference external" href="https://www.jetbrains.com/teamcity/">TeamCity</a> Continuous Integration service.</p>
+<p>I must re-apply each year, so I'm still concerned that I might be locked out of
+my own builds if they fail to renew my license, but it more than satisfies my
+needs of Parallel Builds, ease of Administration, E-mail notifications, GitHub
+push API support, and GitHub commit status notifications.</p>
+<p>I will miss using <a class="reference external" href="https://travis-ci.org/">Travis-CI</a> but their builds have
+intermittent errors, do not support Solaris, OSX, FreeBSD, or Windows
+environments, and there have been many tests which fail on Travis-CI that
+cannot be reproduced.  However, it is still free, and can be set up in less
+than an hours' effort.</p>
+</div>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/tox-and-prospector/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/x84-at-university-of-hawaii/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

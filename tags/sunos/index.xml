@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>SunOS on Articles</title>
+    <link>https://www.jeffquast.com/tags/sunos/</link>
+    <description>Recent content in SunOS on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 14 Dec 2014 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/sunos/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Week of Dec 07, 2014</title>
+      <link>https://www.jeffquast.com/post/weekof_2014_dec_07/</link>
+      <pubDate>Sun, 14 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2014_dec_07/</guid>
+      <description>Not much this week, just a suggestion to paramiko to remove the error channel 0: rcvd big packet 32704, maxpack 16384 written to stderr from openssh client when connecting to a paramiko server. I spent a number of hours in openssh code and ssh rfc documents. I wouldn&#39;t be surprised if it is ignored, especially as travis-ci build agent incidentally timed out making it appear as a failing test. Regardless, it does get rid of a rather annoying error on openssh client side:</description>
+    </item>
+    <item>
+      <title>Joyent Provisioning from Custom Image</title>
+      <link>https://www.jeffquast.com/post/joyent-provisioning/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/joyent-provisioning/</guid>
+      <description>As mentioned in another blog post about abusing the Hover API, I am using joyent.com to provision a Solaris build server agent. I prepared an image with the service teamcity-agent, which, when enabled, will be ready to build any project build configurations which require SunOs. As it is quite expensive to run a Solaris host on Joyent all year-long (several hundreds of dollars), I thought it worthwhile to spend at least a few hours to provision a compute instance for testing pexpect builds on-demand through TeamCity.</description>
+    </item>
+    <item>
+      <title>Week of Dec 01, 2014</title>
+      <link>https://www.jeffquast.com/post/weekof_2014_dec_01/</link>
+      <pubDate>Sun, 07 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2014_dec_01/</guid>
+      <description>Quite a lot of activity lately. This is also my first blog post, so I&#39;m trying to catch up for more than one weeks&#39; activity.&#xA;Published a new package:&#xA;ghstat: Command-line application to set or get github commit status. Released new versions:&#xA;wcwidth: version 0.1.4 released. Contributions by &amp;#64;thomasballinger and &amp;#64;lmontopo Pull requests:&#xA;Vagrant: Avoid double-newlines in salt-call output #4900 Prospector: Detect target file encoding in autodetect.py #71 Xmodem: Make logger bound to class instance, fix getc(1) #5 Pyroma: Use data.</description>
+    </item>
+  </channel>
+</rss>

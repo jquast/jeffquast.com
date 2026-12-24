@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Week of Feb 04, 2015 &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    4. February 2015
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Week of Feb 04, 2015</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>It has been a bit of a while since I last updated the OSS contributions
+I've made, nearly two months.  I worked very hard to <a class="reference external" href="https://www.jeffquast.com/post/releasing-x84-2.0">release x/84</a> which took a toll on my energy.  I had a PR
+which I listed in my previous post <a class="reference external" href="https://github.com/paramiko/paramiko/pull/455">accepted by paramiko</a>. x/84 made the rounds
+on hacker news and reddit and even made its way into <a class="reference external" href="http://eepurl.com/bcS5lL">pycoder's weekly</a>. I suggested it to pycoder's weekly last
+release and it was ignored.  I think &quot;being voted up on reddit&quot; is their
+only indicator of what makes it in, which is too bad, I had to finally
+make a reddit account to make such post and I don't plan to use it ever
+again.  <a class="reference external" href="http://weekly.pychina.org/issue/issue-151.html">pychina's weekly</a>,
+If I translate correctly, has some mention that somebody is working to
+use x/84 for Tsinghua bbs, which if I'm not mistaken may be <a class="reference external" href="http://en.wikipedia.org/wiki/SMTH_BBS">SMTH</a>?</p>
+<p>Anyway, here's my last few weeks in review, maybe missing a few:</p>
+<ul class="simple">
+<li>after seven months, a fix for sh.py was finally accepted,
+<a class="reference external" href="https://github.com/amoffat/sh/pull/189">PR #189</a>.</li>
+<li>as well as a suggested fix for sh.py regarding using tcgetattr from the slave,
+rather than the master end of a pty on the &quot;Unix 98's&quot;, <a class="reference external" href="https://github.com/amoffat/sh/issues/143#issuecomment-44177792">Issue #143</a>.</li>
+<li>added functional tests to the xmodem project. <a class="reference external" href="https://github.com/tehmaze/xmodem/pull/8">PR #8</a>.</li>
+<li>A pretty serious bug in xmodem crc checksum failures discovered by
+integration tests to achieve more coverage. <a class="reference external" href="https://github.com/tehmaze/xmodem/pull/11">PR #11</a>.</li>
+<li>Sometimes github issues are nothing more than support. I don't know
+how people end up with issues like <a class="reference external" href="https://github.com/pexpect/pexpect/issues/166">these</a> but I was glad to
+be able to help resolve it without much difficulty.</li>
+<li>More fixes to prospector, fixes regressions introduced in a new
+version, <a class="reference external" href="https://github.com/landscapeio/prospector/pull/85">PR #85</a>.</li>
+<li>after adding FreeBSD to my build infrastructure, caught pexpect bug
+<a class="reference external" href="https://github.com/pexpect/pexpect/issues/180">Issue #180</a>.  Although a
+primary contributor, I do not have the pypi access to release the fix, so it
+remains open at this time.</li>
+<li>Sometimes improving a README is all a project like EtherTerm needs
+to get a little help, <a class="reference external" href="https://github.com/M-griffin/EtherTerm/pull/4">PR #4</a></li>
+</ul>
+<p>Looking at the PR for sh.py finally being accepted a half year later, I am
+reminded of Python <a class="reference external" href="http://bugs.python.org/issue20664">issue #20664</a> which,
+although patch provided, has gone unresolved.  I'm not sure what to do about
+such things, I guess we just wait for more users say &quot;me too&quot; to bring it
+to attention again.</p>
+<p>Lessons learned:</p>
+<ul class="simple">
+<li>after much reflection over the holidays, I believe <strong>ego</strong> to be the
+number one most destructive force in a software engineering team (open
+source or corporate). I may do a post about that after some more thought.</li>
+<li>Support issues disguised and argued as bug reports are incredibly time
+consuming.  It upsets users and drains maintainers from otherwise
+fruitful work.  I have no incentive to contribute to Stack Overflow,
+but I may change documentation to suggest users to request support there.</li>
+<li>Several documentation spelling, grammar, or technical errors were discovered
+but unreported because the offending project is not on Github.  The &quot;drive by&quot;
+costs of signing up for a mailing list to email a patch or find and/or reset
+a bitbucket password and learn enough mercurial again just isn't worth it. For
+example, I found a bug in the stty(1) manpage of FreeBSD regarding
+<tt class="docutils literal">imaxcanon</tt>: I won't be creating a bugzilla account for a 1-line diff anytime
+soon.</li>
+</ul>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/weekof_2015_apr_19/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/releasing-x84-2.0/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

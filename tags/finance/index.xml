@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Finance on Articles</title>
+    <link>https://www.jeffquast.com/tags/finance/</link>
+    <description>Recent content in Finance on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 22 Aug 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/finance/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>A Perfect SimCity</title>
+      <link>https://www.jeffquast.com/post/a-perfect-simcity/</link>
+      <pubDate>Sat, 22 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/a-perfect-simcity/</guid>
+      <description>After 35 years of playing SimCity, I still could not say what makes a &amp;quot;Perfect&amp;quot; city. An evaluation screen displays a Score of 0 to 1000, and I struggled to reach 900 and never understood its factors. Discovering these factors by play is the fun of a simulation game, and this one has the advantage that the source code is also available.&#xA;Don Hopkins has kept FOSS ports of the 1989 game alive as Micropolis and MicropolisCore, rules intact.</description>
+    </item>
+    <item>
+      <title>HAMURABI.BAS and its dystopian lessons</title>
+      <link>https://www.jeffquast.com/post/hamurabi_bas/</link>
+      <pubDate>Tue, 05 Mar 2024 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/hamurabi_bas/</guid>
+      <description>This is not financial or political advice&#xA;HAMURABI.BAS The Sumerian Game was featured in David H. Ahl&#39;s book, Basic Computer Games (1973) as &amp;quot;Hamurabi&amp;quot; and was one of the first books I checked out from the school library and one of the very first computer games I played.&#xA;I played it again recently on a replica of the Apple 1 computer. I then ported it to python to better understand the rules and design winning strategies, and finally, I wrote an &amp;quot;automatic player&amp;quot; to exercise those strategies.</description>
+    </item>
+  </channel>
+</rss>

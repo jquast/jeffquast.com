@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Telnet on Articles</title>
+    <link>https://www.jeffquast.com/categories/telnet/</link>
+    <description>Recent content in Telnet on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 09 Dec 2014 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/categories/telnet/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>x84 at University of Hawaiʻi</title>
+      <link>https://www.jeffquast.com/post/x84-at-university-of-hawaii/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/x84-at-university-of-hawaii/</guid>
+      <description>I saw an anonymous user login to my telnet host 1984.ws which is an open source Python Telnet BBS Server that I author and host. I joined him in chat, and he informed me that he didn&#39;t know where he was, but that he was instructed to telnet to this host as part of his course lab for Linux Systems Administration at the University of Hawaiʻi!&#xA;I do not know the instructor, Milica Barjaktarovic, so I don&#39;t know why my system was recommended, but I&#39;m honored to have my system as part of a University curriculum even though I dropped out of school myself :)</description>
+    </item>
+  </channel>
+</rss>

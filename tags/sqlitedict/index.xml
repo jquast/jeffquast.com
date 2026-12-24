@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sqlitedict on Articles</title>
+    <link>https://www.jeffquast.com/tags/sqlitedict/</link>
+    <description>Recent content in Sqlitedict on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 19 Apr 2015 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/sqlitedict/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Week of Apr 19, 2015</title>
+      <link>https://www.jeffquast.com/post/weekof_2015_apr_19/</link>
+      <pubDate>Sun, 19 Apr 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2015_apr_19/</guid>
+      <description>blessings Most of my time was spent working towards merging my fork of blessings upstream. Erik Rose set a high bar of standard, mostly in documentation, that cost an estimated 40 hours to fulfill. The result is PR #104, +9,541 and -1,506.&#xA;Lessons with blessings:&#xA;Using doc8 for style checking of reStructuredText files. Used this for the entire docs/ folder, loved it!&#xA;Most unfortunate, doc8 is under the umbrella of OpenStack and suffers for it: there is no obvious place to communicate with the developers or file bug reports (issues are disabled in github).</description>
+    </item>
+  </channel>
+</rss>

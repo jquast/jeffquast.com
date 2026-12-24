@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ucs-Detect on Articles</title>
+    <link>https://www.jeffquast.com/tags/ucs-detect/</link>
+    <description>Recent content in Ucs-Detect on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 07 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/ucs-detect/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Perfecting Terminal Character Width Using Correction Tables</title>
+      <link>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</link>
+      <pubDate>Sun, 07 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</guid>
+      <description>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction tables make near-perfect accuracy possible.&#xA;In past years, I have published a specification of Python wcwidth, and Kovid Goyal has published &amp;quot;The algorithm for splitting text into cells&amp;quot; as part of the Kitty Text Sizing protocol.&#xA;Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode standards, such as whether emoji should be supported at all, down to the very fine details of individual codepoints, categories, and grapheme widths.</description>
+    </item>
+    <item>
+      <title>State of Terminal Emulators in 2025: The Errant Champions</title>
+      <link>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</link>
+      <pubDate>Sun, 02 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</guid>
+      <description>This is a follow-up to my previous article, Terminal Emulators Battle Royale – Unicode Edition! from 2023, in which I documented Unicode support across terminal emulators. Since then, the ucs-detect tool and its supporting blessed library have been extended to automatically detect support of DEC Private Modes, sixel graphics, pixel size, and software version.&#xA;The ucs-detect program tests terminal cursor positioning by sending visible text followed by control sequences that request the cursor position.</description>
+    </item>
+  </channel>
+</rss>

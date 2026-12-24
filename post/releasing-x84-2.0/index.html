@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Releasing x/84 v2.0 &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    25. January 2015
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Releasing x/84 v2.0</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>It's been a long year of contributions to my Open Source project, <a class="reference external" href="https://github.com/jquast/x84">x/84</a>,
+with well over 1,000 commits since last release.  What is it? From the
+<a class="reference external" href="https://github.com/jquast/x84">documentation</a>:</p>
+<pre class="literal-block">
+The primary purpose of x/84 is to provide a server framework for building
+environments that emulate the feeling of an era that predates the world wide
+web.  It may be used for developing a classic bulletin board system (BBS)
+– one is provided as the ‘default’ scripting layer. It may also be used to
+develop a MUD, a text-based game, or a game-hosting server such as done by
+dgamelaunch.
+</pre>
+<p>If you know about the other BBS Software systems out there, it might be
+good to take a look at the section on <a class="reference external" href="http://x84.readthedocs.org/en/latest/project_details.html#how-x-84-compares">how x/84 compares</a>.</p>
+<p>A quick &quot;what's new&quot;, with contributing authors:</p>
+<ul class="simple">
+<li>haliphax: sftp file server and file browser</li>
+<li>haliphax: https web server</li>
+<li>haliphax: intra-bbs messaging through JSON REST api</li>
+<li>haliphax: improved irc client</li>
+<li>hellbeard: ami/x-style artwork</li>
+<li>hellbeard: voting booth</li>
+<li>maze: improved encodings support</li>
+<li>ssh support</li>
+<li>split screen chat</li>
+<li>hacker news reader</li>
+<li>xmodem support</li>
+<li>shroo.ms api for oneliners</li>
+<li>improved profile editor</li>
+<li>all new message area/reader</li>
+</ul>
+<p>Along the way, I made many contributions to various projects, such as
+<a class="reference external" href="https://github.com/paramiko/paramiko/">paramiko</a>, <a class="reference external" href="https://github.com/landscapeio/prospector">prospector</a>, <a class="reference external" href="https://github.com/tehmaze/xmodem">xmodem</a>, <a class="reference external" href="https://pypi.python.org/pypi/pylint">pylint</a> and <a class="reference external" href="https://pypi.python.org/pypi/astroid/">astroid</a> and many others.</p>
+<p>Quite frankly I'm exhausted.  This project is over 10 years and 25,000 lines
+of code.  Two contributing authors have <strong>learned</strong> python to contribute,
+which is quite exciting considering I too learned python to make <a class="reference external" href="https://github.com/jquast/x84">x/84</a>
+(and python has favored me well as a job career!).</p>
+<p>Would <a class="reference external" href="https://github.com/jquast/x84">x/84</a> look different if I started it afresh?  Certainly it would, there
+are certain areas that I cut corners on, that looking back, would have been
+better to do correctly from the beginning.  I've enough experience in
+software programming to know when a project is too far along to make a
+re-write worthwhile.  Let's not forget this is all volunteer work, done for
+fun and discovery of the python language, network protocols, and terminal
+programming.  Certainly some of the best concepts have been applied to
+those employers who pay me, as well as lessons of the worst.  It's ok not
+to be perfect, however, it can be disheartening to see people frustrated
+by design decisions that I knew could have been done better.</p>
+<p>Will <a class="reference external" href="https://github.com/jquast/x84">x/84</a> look different in the future?  Not by much, I consider it mostly
+complete.  It's up to the community to fork and make their own creative
+systems from <a class="reference external" href="https://github.com/jquast/x84">x/84</a>.  Certainly bugfixes or well-polished features are always
+accepted -- Milestone have been etched out as github <a class="reference external" href="https://github.com/jquast/x84/issues">issues</a>, whether they
+ever get completed is really up to contributing authors to help.</p>
+<p>I'm afraid I must move on to more important projects -- of all of my projects,
+though <a class="reference external" href="https://github.com/jquast/x84">x/84</a> is the largest and the one in development for the longest, it is
+also the least downloaded.  For example, <a class="reference external" href="https://github.com/pexpect/pexpect">pexpect</a> receives over 50,000 monthly
+downloads, whereas <a class="reference external" href="https://github.com/jquast/x84">x/84</a> receives less than 100 !  So its quite clear where my
+volunteer time is most beneficial.  However I have an irc channel with a dozen
+or so people who are interested in seeing <a class="reference external" href="https://github.com/jquast/x84">x/84</a> progress onward -- there is
+no such enthusiasm for <a class="reference external" href="https://github.com/pexpect/pexpect">pexpect</a> or any other project.  It's amazing what a
+little community interest can do for a developer.  I'll continue to support
+these folks as free time allows, and I hope to share maintainership with many
+of them, reducing the &quot;bus factor&quot;.</p>
+<p>I have a list of related contributions and bugfixes to make upstream in the
+short-term:</p>
+<ul class="simple">
+<li>merging <a class="reference external" href="https://github.com/jquast/blessed">blessed</a> project back into <a class="reference external" href="https://github.com/erikrose/blessings">blessings</a> (namely, keyboard support)</li>
+<li>catching up with the next release of <a class="reference external" href="https://github.com/pexpect/pexpect">pexpect</a></li>
+<li>fixing the implicit string promotion of <a class="reference external" href="https://github.com/piskvorky/sqlitedict">sqlitedict</a></li>
+<li>improve pyflakes options support for <a class="reference external" href="https://github.com/landscapeio/prospector">prospector</a></li>
+<li>add Y-Modem support and create a new API for the <a class="reference external" href="https://github.com/tehmaze/xmodem">xmodem</a> library</li>
+<li>ansi.sys emulation support for <a class="reference external" href="https://github.com/jquast/blessed">blessed</a>, which would make x/84 windows-compatible</li>
+<li>improve <a class="reference external" href="https://github.com/jquast/telnetlib3">telnetlib3</a> to make use of coroutines for its state machines</li>
+<li>more detailed ValueError exceptions in <a class="reference external" href="https://github.com/pyca/cryptography/">cryptography</a></li>
+</ul>
+<p>In the long term, I'm evaluating new languages such as Apple's swift.  And
+of course, there's the $JOB that has me recently diving into things like
+OpenStack, salt, and flask -- all heavily python-based.  I don't really see
+myself ever leaving python in the way I've permanently fled from ruby, perl,
+C++, pascal, or tcl.  But as always, one must evolve or die.</p>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/weekof_2015_feb_04/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/weekof_2014_dec_07/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

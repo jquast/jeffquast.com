@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Automation and pty(4) &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    27. October 2015
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Automation and pty(4)</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>Terminal Programming with Python series 1: Automation and pty(4)</p>
+<div class="section" id="introduction">
+<h2>Introduction</h2>
+<p>Any command-line UNIX interface may be automated.</p>
+<p>This article will demonstrate the use of pseudo-terminals, which cause
+programs to believe they are attached to a terminal, even when they are not!</p>
+<p>At first, fooling programs into beleiving they are attached to a terminal may
+not seem useful, but it is used in a wide variety of software solutions.
+This programming technique is indespensible in automation and testing fields.</p>
+<div class="section" id="the-case-of-color-ls-1">
+<h3>The case of color ls(1)</h3>
+<p>The command <tt class="docutils literal">ls <span class="pre">-G</span></tt> displays files with colors on OSX and FreeBSD <strong>only
+when standard input is attached to a terminal</strong>.  When using the <a class="reference external" href="https://docs.python.org/3/library/subprocess.html">subprocess</a>
+module, we will not see any of these qualities:</p>
+<pre class="literal-block">
+import subprocess
+print(subprocess.check_output(['ls', '-G', '/dev']))
+</pre>
+<p>With an explicit <tt class="docutils literal"><span class="pre">-G</span></tt> parameter, the output of this program is still
+colorless.  This quick example shows that some programs behave differently
+when attached to a terminal.</p>
+</div>
+<div class="section" id="interactive">
+<h3>Interactive</h3>
+<p>Furthermore, some programs are only interactive when attached to a terminal.
+The python executable is an example of this.  When we run python directly from
+a terminal, we receive an interactive <a class="reference external" href="https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop">REPL</a>:</p>
+<pre class="literal-block">
+$ python
+Python 3.5.0 (default, Oct 28 2015, 21:00:27)
+[GCC 4.2.1 Compatible Apple LLVM 7.0.0 (clang-700.1.76)] on darwin
+Type &quot;help&quot;, &quot;copyright&quot;, &quot;credits&quot; or &quot;license&quot; for more information.
+&gt;&gt;&gt; print(4+4)
+8
+&gt;&gt;&gt; exit()
+</pre>
+<p>If we run these commands by piping them to standard input, it will not display
+such decorators, demonstrated here using the standard shell:</p>
+<pre class="literal-block">
+$ printf 'print(2+2)\nexit()' | python
+4
+</pre>
+<p>And strangely enough, executing Python from Python, using the <a class="reference external" href="https://docs.python.org/3/library/subprocess.html">subprocess</a>
+module demonstrates the same output:</p>
+<pre class="literal-block">
+import subprocess, sys
+python = subprocess.Popen(
+    sys.executable, stdin=subprocess.PIPE,
+    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+print(python.communicate(input=b&quot;print(2+2)\nexit()&quot;))
+
+(b'4\n', b'')
+</pre>
+<p>With a keyboard attached, <strong>a terminal may be expected to provide input at any
+non-determinate future time</strong>.  Programs such as python test whether any of the
+standard file descriptors (<em>stdin</em>, <em>stdout</em>, <em>stderr</em>) are attached to a
+terminal to conditionally offer this behaviour.</p>
+<p>We can reproduce this conditional check of <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/isatty.3">isatty(3)</a> easily from shell:</p>
+<pre class="literal-block">
+$ python -c 'import sys,os;print(os.isatty(sys.stdin.fileno()))'
+True
+
+$ echo | python -c 'import sys,os;print(os.isatty(sys.stdin.fileno()))'
+False
+</pre>
+<p>As <em>stdin</em> is piped, this fails the test for <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/isatty.3">isatty(3)</a> test.</p>
+</div>
+<div class="section" id="cheating-isatty-3">
+<h3>Cheating isatty(3)</h3>
+<p>The remainder of this article will focus on tricking <cite>isatty(3)</cite> into returning
+<tt class="docutils literal">True</tt> even when the standard descriptors are not actually terminal.  This
+peculiar behavior begins by a call to the standard python <a class="reference external" href="https://docs.python.org/3/library/pty.html#pty.fork">pty.fork</a> function.
+This behaves exactly as <a class="reference external" href="https://docs.python.org/3/library/os.html#os.fork">os.fork</a>, except that a pseudo terminal (<a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a>) is
+wedged between the child and parent process.</p>
+<p>Why is this useful? Let's examine some programs that make use of <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a>
+and <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/fork.2">fork(2)</a> to explain for themselves:</p>
+<ul class="simple">
+<li><a class="reference external" href="https://tmux.github.io/">tmux(1)</a> and <a class="reference external" href="https://www.gnu.org/software/screen/">screen(1)</a> make use of <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a> to perform their magic:
+the real terminal may leave (detach), while the child continues to
+believe it is connected with a terminal.</li>
+<li><a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/script.1">script(1)</a> records interactive sessions, ensuring all terminal
+sequences are written to file <tt class="docutils literal">typescript</tt> for analysis.</li>
+<li><a class="reference external" href="https://en.wikipedia.org/wiki/Ttyrec">ttyrec(1)</a> records sessions like <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/script.1">script(1)</a>, but with timing information.
+This is the driving technology behind <a class="reference external" href="https://asciinema.org/">https://asciinema.org/</a> for example.</li>
+<li><a class="reference external" href="http://ipython.org/">IPython</a> notebook executes programs through a <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a> for color output.</li>
+<li><a class="reference external" href="https://travis-ci.org/">Travis CI</a> uses a <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a> so test runners produce colorized output.</li>
+</ul>
+<p>Finally, the traditional Unix <a class="reference external" href="http://www.tcl.tk/man/expect5.31/expect.1.html">expect(1)</a> by <a class="reference external" href="https://en.wikipedia.org/wiki/Don_Libes">Don Libes</a> uses a <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man4/ptm.4">pty(4)</a>
+to allow &quot;programmed dialogue with interactive programs&quot;. The remainder
+of this article will use <a class="reference external" href="http://pexpect.readthedocs.org/en/stable/">pexpect</a>: a variant of <a class="reference external" href="http://www.tcl.tk/man/expect5.31/expect.1.html">expect(1)</a> authored by
+<a class="reference external" href="http://noah.org">Noah Spurrier</a></p>
+</div>
+</div>
+<div class="section" id="the-rainmaker">
+<h2>The rainmaker</h2>
+<p>The telnet host <tt class="docutils literal">rainmaker.wunderground.com</tt> offers weather reports and other
+various data by major U.S. Airport codes.  We can use <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/telnet.1">telnet(1)</a> and
+summarize our session as follows:</p>
+<ul class="simple">
+<li>send <em>return</em></li>
+<li>send <tt class="docutils literal">sjc</tt> (airport code) and return</li>
+<li>send <em>return</em></li>
+<li>send <tt class="docutils literal">X</tt> and return</li>
+</ul>
+<p>Using pipes, we could script this using only timed input: we must provide
+sufficient time to elapse for the appearance of each prompt:</p>
+<pre class="literal-block">
+(sleep 2
+ echo
+ sleep 1
+ echo sjc
+ sleep 1
+ echo
+ sleep 1
+ echo X
+) | telnet rainmaker.wunderground.com
+</pre>
+<p>By using <a class="reference external" href="http://pexpect.readthedocs.org/en/stable/">pexpect</a> to wait for a prompt before sending our input, we see a
+markable improvement in efficiency and fault tolerance.  Our script would
+then read as follows:</p>
+<pre class="literal-block">
+import pexpect
+
+def main(airport_code):
+    output = ''
+    telnet = pexpect.spawn('telnet rainmaker.wunderground.com',
+                           encoding='latin1', timeout=4)
+    telnet.expect('Press Return to continue:')
+    telnet.sendline('')
+    telnet.expect('enter 3 letter forecast city code')
+    telnet.sendline(airport_code)
+    while telnet.expect(['X to exit:', 'Press Return for menu:',
+                         'Selection:']) != 2:
+        output += telnet.before
+        telnet.sendline('')
+    output += telnet.before
+    telnet.sendline('X')
+    telnet.expect(pexpect.EOF)
+    telnet.close()
+    print(output.strip())
+
+if __name__ == '__main__':
+    import sys
+    main(airport_code=sys.argv[1])
+</pre>
+</div>
+<div class="section" id="closing-thoughts">
+<h2>Closing thoughts</h2>
+<p>A <a class="reference external" href="https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop">REPL</a> is a particularly interesting target.  The <a class="reference external" href="http://www.sagemath.org/">SageMath</a> project uses
+<a class="reference external" href="http://pexpect.readthedocs.org/en/stable/">pexpect</a> to bundle a great variety of math software by driving the <a class="reference external" href="https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop">REPL</a>
+interface of a variety of mathematics programs, bypassing the need to link with
+software of other programming languages.</p>
+<p>Software and language suites providing a shell or REPL may be functionally
+tested using <a class="reference external" href="http://pexpect.readthedocs.org/en/stable/">pexpect</a>, and this is where the library serves its purpose best.
+We can now write automated tests for the python interactive shell, for example.</p>
+<p>In many industries where technology systems migrate slowly, it may become
+very useful to automate commercial or blackbox software systems that provide
+only a shell, such as mainframes or embedded control devices.  With the
+technique of terminal automation, we may now provide a sensible REST API to
+such legacy systems!</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/terminal_2/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/weekof_2015_apr_19/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

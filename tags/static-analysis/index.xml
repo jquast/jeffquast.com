@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Static Analysis on Articles</title>
+    <link>https://www.jeffquast.com/tags/static-analysis/</link>
+    <description>Recent content in Static Analysis on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 09 Dec 2014 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/static-analysis/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Integrating tox and prospector for Static Analysis</title>
+      <link>https://www.jeffquast.com/post/tox-and-prospector/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/tox-and-prospector/</guid>
+      <description>My integration scheme usually works somewhat like this, though it changes in complexity per project:&#xA;README.rst that suggests a Developing section, specifying that virtualenv and pip are required and instructs the developer to use prepare an existing virtualenv environment for testing using,&#xA;python setup.py develop, achieved by a custom SetupDevelop command class in setup.py, that derives the run() method to assert that os.getenv(&#39;VIRTUAL_ENV&#39;) is defined (to remind you not to pollute your environment accidentally), run the baseclass setuptools.</description>
+    </item>
+  </channel>
+</rss>

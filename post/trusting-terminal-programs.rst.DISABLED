@@ -1,0 +1,57 @@
+---
+Categories:
+    - Terminal
+Description: Terminal identification, fingerprinting, and the privacy risks of TUI programs
+Tags:
+    - terminal
+    - privacy
+    - telnet
+    - fingerprinting
+    - XTVERSION
+    - ENQ
+date: 2026-06-05T00:00:00Z
+menu: main
+title: Trusting Terminal Programs
+---
+
+Terminal identification can be reversed. We can probe terminals for "contested" codepoints, and
+through binary search of the classic "20 questions?" problem, discover their terminal identity
+even if it does not support XTVERSION_ or ENQ_; I have a similar demonstration telnet server of
+a simplified principle, without binary search::
+
+        # warning: this server will probe your client
+        #          for secret environment variables and identifying information
+        telnet autodetect.telnet.org
+
+It is likely to guess or estimate with high certainty the terminal and Telnet software used.
+After connecting, enter ``t`` for terminal or ``l`` to display Telnet protocol details.
+
+        [ TODO figure screenshot of pressing 't' for terminal details on ghostty ..]
+
+I am obligated to warn that terminal negotiation allows discovering all kinds of identifying
+information beyond just the terminal. Automatic detection routines are used with great success by
+BBSs_ and MUDs_ servers, or even a `gameboy
+<https://github.com/vxgmichel/gambatte-terminal>`_ telnet/ssh server. The operating system, the
+DPI, size, and name of the font, or even the size of the window decoration of your OS, whether
+the scrollbar is visible, or the number of pixels in the margin between text cells and window
+edge can uniquely fingerprint you surreptitiously.
+
+Combined with protocols like telnet, identification couldn't be easier. It's a real surprise
+what environment variables are forwarded by GNU's inetutils telnet upon any request:
+``$USER``, ``$HOSTNAME``, ``$DISPLAY``, ``$SSH_CLIENT``, even ``$AWS_ACCESS_KEY`` and my
+custom ``$XCURSOR_THEME`` (mine is "AmigaOS Retro-Modern"!)
+
+Heck, with some terminals it is even `possible to scrape the contents
+<https://github.com/wezterm/wezterm/pull/7701>`_ of the file displayed in your editor earlier in the
+day!
+
+Terminals are favored by developers because they exist outside of the ghastly world wide web and
+its UX and privacy tradeoffs. Many more TUI programs are releasing to many more users, some of
+them published by the same data-harvesting mega-corps. We might be more careful to keep in mind
+who publishes the programs we run in our terminals; I hope we do not see our trust of TUI
+software degraded, making privacy modes of terminals necessary.
+
+.. _XTVERSION: https://terminalguide.namepad.de/attr/xtversion/
+.. _ENQ: https://en.wikipedia.org/wiki/Enquiry_character
+.. _BBSs: https://bbs.modem.xyz/introduction.html#what-is-a-bbs
+.. _MUDs: https://muds.modem.xyz/introduction.html#what-is-a-mud

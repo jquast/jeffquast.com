@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Fullwidth on Articles</title>
+    <link>https://www.jeffquast.com/tags/fullwidth/</link>
+    <description>Recent content in Fullwidth on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 14 Dec 2023 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/fullwidth/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Terminal Emulators Battle Royale – Unicode Edition!</title>
+      <link>https://www.jeffquast.com/post/ucs-detect-test-results/</link>
+      <pubDate>Thu, 14 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/ucs-detect-test-results/</guid>
+      <description>It turns out that Unicode support in Terminals is a lot more difficult than it first appears. A quick overview of special support for Unicode characters in Terminals:&#xA;&amp;quot;Wide&amp;quot; or &amp;quot;Fullwidth&amp;quot; characters, particularly for East Asian languages and emojis, are codepoints that occupy two cells in a terminal instead of one. &amp;quot;Zero&amp;quot; width combining characters used in languages such as Arabic, Hebrew, or Hindi do not occupy any cells themselves; instead, they modify the previous character.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Integrating tox and prospector for Static Analysis &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    9. December 2014
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Integrating tox and prospector for Static Analysis</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>My integration scheme usually works somewhat like this, though it changes in complexity per project:</p>
+<ul>
+<li><p class="first"><tt class="docutils literal">README.rst</tt> that suggests a <strong>Developing</strong> section, specifying that virtualenv and pip are required and instructs the developer to use prepare an existing virtualenv environment for testing using,</p>
+</li>
+<li><p class="first"><tt class="docutils literal">python setup.py develop</tt>, achieved by a custom SetupDevelop command class in setup.py, that derives the <tt class="docutils literal">run()</tt> method to assert that <tt class="docutils literal"><span class="pre">os.getenv('VIRTUAL_ENV')</span></tt> is defined (to remind you not to pollute your environment accidentally), run the baseclass <tt class="docutils literal">setuptools.command.develop.develop.run()</tt>, which installs the egg link to allow rapidly editing without re-installing, and then call <tt class="docutils literal"><span class="pre">self.spawn(('pip',</span> 'install', <span class="pre">'--upgrade',</span> <span class="pre">'--requirement',</span> <span class="pre">'requirements-dev.txt'))</span></tt>.</p>
+</li>
+<li><p class="first"><em>setup.py</em> file contains:</p>
+<pre class="literal-block">
+from setuptools.command.develop import develop
+
+class SetupDevelop(develop):
+
+&quot;&quot;&quot; 'setup.py develop' is augmented to install development tools. &quot;&quot;&quot;
+
+    # pylint: disable=R0904
+    #         Too many public methods (43/20)
+
+    def run(self):
+        &quot;&quot;&quot; Execute command pip for development requirements. &quot;&quot;&quot;
+        # pylint: disable=E1101
+        # Instance of 'SetupDevelop' has no 'spawn' member (col 8)
+        assert os.getenv('VIRTUAL_ENV'), 'You should be in a virtualenv'
+        develop.run(self)
+        self.spawn(('pip', 'install', '--upgrade', '--requirement', 'requirements-dev.txt'))
+
+setup(
+    name=PACKAGE_NAME,
+    version=VERSION,
+    (...)
+    cmdclass={
+        'develop': SetupDevelop,
+    },
+)
+</pre>
+</li>
+<li><p class="first"><em>requirements-dev.txt</em> file contains:</p>
+<pre class="literal-block">
+# This file contains dependencies required for running tests, and any other
+# miscellaneous developer tools
+tox
+IPython
+</pre>
+</li>
+<li><p class="first"><em>tox.ini</em> file contains:</p>
+<pre class="literal-block">
+[tox]
+envlist = prospector,
+           py27,
+           py34,
+[testenv]
+# for any python, run simple pytest with coverage
+deps = -r{toxinidir}/requirements-testing.txt
+commands = {envbindir}/py.test --strict --cov {envsitepackagesdir}/PACKAGENAME \
+           PACKAGE/TESTS {posargs}
+
+[testenv:prospector]
+# run static analysis using prospector
+deps = -r{toxinidir}/requirements-analysis.txt
+commands = prospector \
+               --die-on-tool-error \
+               --test-warnings \
+               --doc-warnings \
+               {toxinidir}
+</pre>
+</li>
+<li><p class="first"><em>requirements-testing.txt</em> file containing:</p>
+<pre class="literal-block">
+# This file contains python dependencies required by tox when running tests
+webtest==2.0.6
+pytest==2.6.4
+pytest-cov==1.6
+</pre>
+</li>
+<li><p class="first"><em>requirements-analysis.txt</em> file containing:</p>
+<pre class="literal-block">
+prospector[with_dodgy,with_frosted,with_mccabe,with_pep257,with_pep8,with_pyroma,with_vulture]
+</pre>
+</li>
+<li><p class="first">and a sample <em>.prospector.yaml</em> file containing:</p>
+<pre class="literal-block">
+inherits:
+  - strictness_veryhigh
+
+ignore:
+  - (^|/)\..+
+  - ^docs/
+  - ^build/
+
+test-warnings: true
+
+output-format: grouped
+
+dodgy:
+    # Looks at Python code to search for things which look &quot;dodgy&quot;
+    # such as passwords or git conflict artifacts
+    run: true
+
+frosted:
+    # static analysis
+    run: true
+
+mccabe:
+    # complexity checking.
+    run: true
+
+pep257:
+    # docstring checking
+    run: true
+
+pep8:
+    # style checking
+    run: true
+    options:
+        max-line-length: 100
+
+pyflakes:
+    # preferring 'frosted' instead (a fork of)
+    run: false
+
+pylint:
+    # static analysis and then some
+    run: true
+    options:
+        max-line-length: 100
+        # allow 'log' as global constant
+        const-rgx: &quot;(([A-Z_][A-Z0-9_]*)|(__.*__)|log)$&quot;
+        const-hint: &quot;(([A-Z_][A-Z0-9_]*)|(__.*__)|log)$&quot;
+        # pytest module has dynamically assigned functions,
+        # raising errors such as: E1101: Module 'pytest' has
+        # no 'mark' member
+        ignored-classes: pytest
+    disable:
+        # Too many lines in module
+        - C0302
+        # Used * or ** magic
+        - W0142
+        # Used builtin function 'filter'.
+        # (For maintainability, one should prefer list comprehension.)
+        - W0141
+
+pyroma:
+    # checks setup.py
+    run: true
+
+vulture:
+    # this tool does a good job of finding unused code.
+    run: true
+</pre>
+</li>
+</ul>
+<p>The workflow then simply becomes:</p>
+<ol class="arabic simple">
+<li>create or active a virtualenv (mkvirtualenv, workon, etc.)</li>
+<li>run <tt class="docutils literal">./setup.py develop</tt></li>
+<li>run <tt class="docutils literal">tox</tt>, or optionally just <tt class="docutils literal">tox <span class="pre">-eprospector</span></tt> for static analysis</li>
+</ol>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/hover-api/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/joyent-provisioning/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

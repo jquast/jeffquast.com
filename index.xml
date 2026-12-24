@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Articles</title>
+    <link>https://www.jeffquast.com/</link>
+    <description>Recent content on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 22 Aug 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>A Perfect SimCity</title>
+      <link>https://www.jeffquast.com/post/a-perfect-simcity/</link>
+      <pubDate>Sat, 22 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/a-perfect-simcity/</guid>
+      <description>After 35 years of playing SimCity, I still could not say what makes a &amp;quot;Perfect&amp;quot; city. An evaluation screen displays a Score of 0 to 1000, and I struggled to reach 900 and never understood its factors. Discovering these factors by play is the fun of a simulation game, and this one has the advantage that the source code is also available.&#xA;Don Hopkins has kept FOSS ports of the 1989 game alive as Micropolis and MicropolisCore, rules intact.</description>
+    </item>
+    <item>
+      <title>Perfecting Terminal Character Width Using Correction Tables</title>
+      <link>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</link>
+      <pubDate>Sun, 07 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</guid>
+      <description>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction tables make near-perfect accuracy possible.&#xA;In past years, I have published a specification of Python wcwidth, and Kovid Goyal has published &amp;quot;The algorithm for splitting text into cells&amp;quot; as part of the Kitty Text Sizing protocol.&#xA;Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode standards, such as whether emoji should be supported at all, down to the very fine details of individual codepoints, categories, and grapheme widths.</description>
+    </item>
+    <item>
+      <title>State of Terminal Emulators in 2025: The Errant Champions</title>
+      <link>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</link>
+      <pubDate>Sun, 02 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</guid>
+      <description>This is a follow-up to my previous article, Terminal Emulators Battle Royale – Unicode Edition! from 2023, in which I documented Unicode support across terminal emulators. Since then, the ucs-detect tool and its supporting blessed library have been extended to automatically detect support of DEC Private Modes, sixel graphics, pixel size, and software version.&#xA;The ucs-detect program tests terminal cursor positioning by sending visible text followed by control sequences that request the cursor position.</description>
+    </item>
+    <item>
+      <title>HAMURABI.BAS and its dystopian lessons</title>
+      <link>https://www.jeffquast.com/post/hamurabi_bas/</link>
+      <pubDate>Tue, 05 Mar 2024 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/hamurabi_bas/</guid>
+      <description>This is not financial or political advice&#xA;HAMURABI.BAS The Sumerian Game was featured in David H. Ahl&#39;s book, Basic Computer Games (1973) as &amp;quot;Hamurabi&amp;quot; and was one of the first books I checked out from the school library and one of the very first computer games I played.&#xA;I played it again recently on a replica of the Apple 1 computer. I then ported it to python to better understand the rules and design winning strategies, and finally, I wrote an &amp;quot;automatic player&amp;quot; to exercise those strategies.</description>
+    </item>
+    <item>
+      <title>Ultima IV rewrite using Terminal Graphics</title>
+      <link>https://www.jeffquast.com/post/u4_engine/</link>
+      <pubDate>Mon, 12 Feb 2024 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/u4_engine/</guid>
+      <description>Ultima IV This past year, I restored an Apple ][e computer. One of the most iconic games for Apple ][ is Ultima IV, the fourth game of the Ultima series by Richard Garriott, who has an interesting story himself to say the least.&#xA;The most interesting aspect of Ultima IV is that the goal is directed internally to the character that you play. Instead of a typical &amp;quot;defeat this final boss&amp;quot; story, you must instead master the Eight Virtues for your character.</description>
+    </item>
+    <item>
+      <title>Terminal Emulators Battle Royale – Unicode Edition!</title>
+      <link>https://www.jeffquast.com/post/ucs-detect-test-results/</link>
+      <pubDate>Thu, 14 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/ucs-detect-test-results/</guid>
+      <description>It turns out that Unicode support in Terminals is a lot more difficult than it first appears. A quick overview of special support for Unicode characters in Terminals:&#xA;&amp;quot;Wide&amp;quot; or &amp;quot;Fullwidth&amp;quot; characters, particularly for East Asian languages and emojis, are codepoints that occupy two cells in a terminal instead of one. &amp;quot;Zero&amp;quot; width combining characters used in languages such as Arabic, Hebrew, or Hindi do not occupy any cells themselves; instead, they modify the previous character.</description>
+    </item>
+    <item>
+      <title>Offering a solution for Terminal Wide Character issues</title>
+      <link>https://www.jeffquast.com/post/terminal_wcwidth_solution/</link>
+      <pubDate>Sun, 07 Jun 2020 00:01:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_wcwidth_solution/</guid>
+      <description>Note&#xA;Support for UNICODE_VERSION environment variable will likely be removed, please disregard this article. See https://github.com/jquast/wcwidth/issues/104 for more details.&#xA;Quicktro The printable length of most characters are equal to the number of cells they occupy on the screen: 1 character : 1 cell. However, there are categories of characters that occupy 2 cells (full-width), and others that occupy 0 cells (zero-width).&#xA;All popular terminals support displaying full and zero-width Unicode characters correctly.</description>
+    </item>
+    <item>
+      <title>On using tox in CI environments</title>
+      <link>https://www.jeffquast.com/post/using_tox_with_ci/</link>
+      <pubDate>Fri, 09 Dec 2016 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/using_tox_with_ci/</guid>
+      <description>From a single tox.ini file, all stages of software development may be defined and easily shared. We&#39;ve removed the need of programming in any kind of OS-dependent bash, batch, or Makefile. The barriers for discovering how to prepare an environment and execute tests is reduced for newcomers, and reduces the cost of making changes in the test-&amp;gt;build-&amp;gt;release cycle. We may easily test new versions of python as they are released with minimal changes.</description>
+    </item>
+    <item>
+      <title>Technical writing with sphinx</title>
+      <link>https://www.jeffquast.com/post/technical_writing_with_sphinx/</link>
+      <pubDate>Sat, 13 Feb 2016 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/technical_writing_with_sphinx/</guid>
+      <description>Good technical writing for a suitably complex python project, technical guide, or even a book, will require a supporting structure to sufficiently abstract the commands needed to check and compile it.&#xA;Writing a guidebook across a team of writers and developers, we can integrate sphinx, tox, and many other free tools and services. Many features of sphinx are listed on their Welcome page, but this article will focus on:</description>
+    </item>
+    <item>
+      <title>Terminal Output Sequences</title>
+      <link>https://www.jeffquast.com/post/terminal_2/</link>
+      <pubDate>Sat, 28 Nov 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_2/</guid>
+      <description>Terminal Programming with Python series 2: Terminal Output Sequences&#xA;Introduction A student new to Systems Programming will eventually stumble upon a strange method for printing color in a terminal. They might see something like the Arch Linux Color Bash Prompt guide, introducing a table of shell variables that appear something like a markup language for:&#xA;magenta = &#39;\x1b[0;35m&#39; print(magenta + &#39;magenta is an original primary CGA color.&#39;) In this article we will examine how the magic string \x1b[0;35m may be constructed with some determinism.</description>
+    </item>
+    <item>
+      <title>Automation and pty(4)</title>
+      <link>https://www.jeffquast.com/post/terminal_1/</link>
+      <pubDate>Tue, 27 Oct 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_1/</guid>
+      <description>Terminal Programming with Python series 1: Automation and pty(4)&#xA;Introduction Any command-line UNIX interface may be automated.&#xA;This article will demonstrate the use of pseudo-terminals, which cause programs to believe they are attached to a terminal, even when they are not!&#xA;At first, fooling programs into beleiving they are attached to a terminal may not seem useful, but it is used in a wide variety of software solutions. This programming technique is indespensible in automation and testing fields.</description>
+    </item>
+    <item>
+      <title>Week of Apr 19, 2015</title>
+      <link>https://www.jeffquast.com/post/weekof_2015_apr_19/</link>
+      <pubDate>Sun, 19 Apr 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2015_apr_19/</guid>
+      <description>blessings Most of my time was spent working towards merging my fork of blessings upstream. Erik Rose set a high bar of standard, mostly in documentation, that cost an estimated 40 hours to fulfill. The result is PR #104, +9,541 and -1,506.&#xA;Lessons with blessings:&#xA;Using doc8 for style checking of reStructuredText files. Used this for the entire docs/ folder, loved it!&#xA;Most unfortunate, doc8 is under the umbrella of OpenStack and suffers for it: there is no obvious place to communicate with the developers or file bug reports (issues are disabled in github).</description>
+    </item>
+    <item>
+      <title>Week of Feb 04, 2015</title>
+      <link>https://www.jeffquast.com/post/weekof_2015_feb_04/</link>
+      <pubDate>Wed, 04 Feb 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2015_feb_04/</guid>
+      <description>It has been a bit of a while since I last updated the OSS contributions I&#39;ve made, nearly two months. I worked very hard to release x/84 which took a toll on my energy. I had a PR which I listed in my previous post accepted by paramiko. x/84 made the rounds on hacker news and reddit and even made its way into pycoder&#39;s weekly. I suggested it to pycoder&#39;s weekly last release and it was ignored.</description>
+    </item>
+    <item>
+      <title>Releasing x/84 v2.0</title>
+      <link>https://www.jeffquast.com/post/releasing-x84-2.0/</link>
+      <pubDate>Sun, 25 Jan 2015 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/releasing-x84-2.0/</guid>
+      <description>It&#39;s been a long year of contributions to my Open Source project, x/84, with well over 1,000 commits since last release. What is it? From the documentation:&#xA;The primary purpose of x/84 is to provide a server framework for building environments that emulate the feeling of an era that predates the world wide web. It may be used for developing a classic bulletin board system (BBS) – one is provided as the ‘default’ scripting layer.</description>
+    </item>
+    <item>
+      <title>Week of Dec 07, 2014</title>
+      <link>https://www.jeffquast.com/post/weekof_2014_dec_07/</link>
+      <pubDate>Sun, 14 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2014_dec_07/</guid>
+      <description>Not much this week, just a suggestion to paramiko to remove the error channel 0: rcvd big packet 32704, maxpack 16384 written to stderr from openssh client when connecting to a paramiko server. I spent a number of hours in openssh code and ssh rfc documents. I wouldn&#39;t be surprised if it is ignored, especially as travis-ci build agent incidentally timed out making it appear as a failing test. Regardless, it does get rid of a rather annoying error on openssh client side:</description>
+    </item>
+    <item>
+      <title>(Ab)using the Hover API</title>
+      <link>https://www.jeffquast.com/post/hover-api/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/hover-api/</guid>
+      <description>I recently switched from DirecNIC to Hover as my DNS provider for two reasons. (1) DirectNIC was once a mom-and-pop shop in the late 90&#39;s from New Orleans when I first signed up, which astonishingly survived Hurricane Katrina . However, it appears they have sold out to some international conglomerate, moved their support staff overseas, and the same problems that plagued their control panel in 1997 continue to this day.</description>
+    </item>
+    <item>
+      <title>Integrating tox and prospector for Static Analysis</title>
+      <link>https://www.jeffquast.com/post/tox-and-prospector/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/tox-and-prospector/</guid>
+      <description>My integration scheme usually works somewhat like this, though it changes in complexity per project:&#xA;README.rst that suggests a Developing section, specifying that virtualenv and pip are required and instructs the developer to use prepare an existing virtualenv environment for testing using,&#xA;python setup.py develop, achieved by a custom SetupDevelop command class in setup.py, that derives the run() method to assert that os.getenv(&#39;VIRTUAL_ENV&#39;) is defined (to remind you not to pollute your environment accidentally), run the baseclass setuptools.</description>
+    </item>
+    <item>
+      <title>Joyent Provisioning from Custom Image</title>
+      <link>https://www.jeffquast.com/post/joyent-provisioning/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/joyent-provisioning/</guid>
+      <description>As mentioned in another blog post about abusing the Hover API, I am using joyent.com to provision a Solaris build server agent. I prepared an image with the service teamcity-agent, which, when enabled, will be ready to build any project build configurations which require SunOs. As it is quite expensive to run a Solaris host on Joyent all year-long (several hundreds of dollars), I thought it worthwhile to spend at least a few hours to provision a compute instance for testing pexpect builds on-demand through TeamCity.</description>
+    </item>
+    <item>
+      <title>x84 at University of Hawaiʻi</title>
+      <link>https://www.jeffquast.com/post/x84-at-university-of-hawaii/</link>
+      <pubDate>Tue, 09 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/x84-at-university-of-hawaii/</guid>
+      <description>I saw an anonymous user login to my telnet host 1984.ws which is an open source Python Telnet BBS Server that I author and host. I joined him in chat, and he informed me that he didn&#39;t know where he was, but that he was instructed to telnet to this host as part of his course lab for Linux Systems Administration at the University of Hawaiʻi!&#xA;I do not know the instructor, Milica Barjaktarovic, so I don&#39;t know why my system was recommended, but I&#39;m honored to have my system as part of a University curriculum even though I dropped out of school myself :)</description>
+    </item>
+    <item>
+      <title>Week of Dec 01, 2014</title>
+      <link>https://www.jeffquast.com/post/weekof_2014_dec_01/</link>
+      <pubDate>Sun, 07 Dec 2014 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/weekof_2014_dec_01/</guid>
+      <description>Quite a lot of activity lately. This is also my first blog post, so I&#39;m trying to catch up for more than one weeks&#39; activity.&#xA;Published a new package:&#xA;ghstat: Command-line application to set or get github commit status. Released new versions:&#xA;wcwidth: version 0.1.4 released. Contributions by &amp;#64;thomasballinger and &amp;#64;lmontopo Pull requests:&#xA;Vagrant: Avoid double-newlines in salt-call output #4900 Prospector: Detect target file encoding in autodetect.py #71 Xmodem: Make logger bound to class instance, fix getc(1) #5 Pyroma: Use data.</description>
+    </item>
+  </channel>
+</rss>

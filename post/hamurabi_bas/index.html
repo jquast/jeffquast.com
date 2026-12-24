@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>HAMURABI.BAS and its dystopian lessons &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    5. March 2024
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">HAMURABI.BAS and its dystopian lessons</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p><em>This is not financial or political advice</em></p>
+<div class="section" id="hamurabi-bas">
+<h2>HAMURABI.BAS</h2>
+<p><a class="reference external" href="https://en.wikipedia.org/wiki/The_Sumerian_Game">The Sumerian Game</a> was
+featured in <a class="reference external" href="https://en.wikipedia.org/wiki/David_H._Ahl">David H. Ahl</a>'s book,
+<a class="reference external" href="https://en.wikipedia.org/wiki/BASIC_Computer_Games">Basic Computer Games (1973)</a> as &quot;<a class="reference external" href="https://en.wikipedia.org/wiki/Hamurabi_(video_game)">Hamurabi</a>&quot; and was one of the
+first books I checked out from the school library and one of the very first
+computer games I played.</p>
+<p>I played it again recently on a <a class="reference external" href="https://en.wikipedia.org/wiki/Replica_1#Third_edition">replica</a> of the Apple 1 computer.  I then ported
+it to python to better understand the rules and design winning strategies, and
+finally, I wrote an &quot;automatic player&quot; to exercise those strategies.</p>
+<p>The strategies revealed some surprising financial and political lessons,
+probably antithetical to its original purpose as an educational game for sixth
+graders.</p>
+<p>Video of <a class="reference external" href="https://github.com/jquast/hamurabi.py/blob/develop/apple1-HAMMURABI.TXT">apple1-HAMURABI.TXT</a>,</p>
+<video controls="controls" width="800" height="600" name="My First tile engine">
+  <source src="https://www.jeffquast.com/apple1-hamurabi.mov">
+</video></div>
+<div class="section" id="city-building-game">
+<h2>City-building game</h2>
+<p>Wikipedia writes that <a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas">HAMURABI.BAS</a> is an antecedent of the <a class="reference external" href="https://en.wikipedia.org/wiki/City-building_game">city-building
+game</a>
+genre. The game can be summarized as follows:</p>
+<ul class="simple">
+<li>You are given 10 turns to buy or sell land, feed your people, and plant grain.</li>
+</ul>
+<p>The static rules for each turn are:</p>
+<ul class="simple">
+<li>Each person requires 20 bushels of food (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L75">line 540</a>).</li>
+<li>Each acre requires 2 bushels of food to seed (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L62">line 510</a>).</li>
+<li>Each acre requires 10 people to plant it with seed (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L59">line 455</a>).</li>
+<li>The game ends on the 11th turn (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L21">line 21</a>)</li>
+<li>Wealth is calculated as <em>acres / population</em> (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L99">line 99</a>)</li>
+<li>Starving 45% or more of the population results in impeachment (failure) (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L80">line 552</a>).</li>
+</ul>
+<p>The dynamic rules (random chances) for each turn:</p>
+<ul class="simple">
+<li>You may harvest between 1 and 5 bushels per acre (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L65">line 515</a>).</li>
+<li>The value of land is between 17 and 27 bushels per acre (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L22">line 310</a>).</li>
+<li>Rats may eat 1/4, 1/2, or all grains in store (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L67">line 522</a>).</li>
+<li>Infants may be birthed according to available acres and food (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L73">line 533</a>).</li>
+<li>There is a 15% chance of plague, reducing population by 50% (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L77">line 542</a>).</li>
+</ul>
+<p>The game completes with one of 4 basic scores:</p>
+<ul class="simple">
+<li><strong>Worst</strong>, <em>&quot;[...] You have also been declared national fink!!!!&quot;</em>: 33% or more of the population has starved, or wealth is less than 7 (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L102">line 880</a>).</li>
+<li><strong>OK</strong>, <em>&quot;The people (remianing) [...] frankly, hate your guts!!&quot;</em>: 10-33% of the population has starved, or wealth is less than 9 (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L104">line 890</a>).</li>
+<li><strong>Good</strong>, <em>&quot;[...] People would dearly like to see you assassinated&quot;</em>: 3-10% of the population has starved, or wealth is less than 10 (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L106">line 895</a>).</li>
+<li><strong>Best</strong>, <em>&quot;A fantastic performance!!!&quot;</em>: all other cases (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L108">line 900</a>).</li>
+</ul>
+</div>
+<div class="section" id="basic-strategy">
+<h2>Basic Strategy</h2>
+<p>When I loaded this onto my Apple 1 and played a few rounds, I was reminded of how difficult it was
+to play this game as a child. I pulled out my software <a class="reference external" href="https://github.com/jquast/HP-15C">fork of the HP-15C</a> calculator and used this basic strategy:</p>
+<ul class="simple">
+<li>Calculate the amount of grain needed to feed the population and seed plantable acres.</li>
+<li>If there is not enough grain, then sell enough land to ensure there is.</li>
+<li>If there is a surplus of grain, purchase land.</li>
+</ul>
+<p>To aide this, I also rewrote the game from basic to python (<a class="reference external" href="https://github.com/jquast/hamurabi.py/blob/develop/hamurabi.py">hamurabi.py</a>), so that I
+could better understand the rules.</p>
+<p>However, I still kept losing approximately 1 out of 5 games</p>
+</div>
+<div class="section" id="winning-strategy">
+<h2>Winning Strategy?</h2>
+<p>I wrote an automatic program that allowed me to input the current figures and it
+would suggest actions for each turn, and continually adjusted my strategy.</p>
+<p>After some time, by increasing my odds of winning through changes of strategy, I
+adjusted this program to automatically play the game against my apple 1 <a class="reference external" href="https://en.wikipedia.org/wiki/Replica_1#Third_edition">replica</a>.</p>
+<p>Although I could play the game locally with <a class="reference external" href="https://github.com/pexpect/pexpect/">pexpect</a>, and much more quickly with pure
+calculation, I enjoyed making something like an &quot;automatic screensaver&quot; for my
+Apple 1 <a class="reference external" href="https://en.wikipedia.org/wiki/Replica_1#Third_edition">replica</a>, to pit computer versus computer.</p>
+<p>I toyed with this strategy for several weeks while I wondered, <strong>is there a
+strategy to always win this game, or is it rigged?</strong></p>
+</div>
+<div class="section" id="rats">
+<h2>Rats!</h2>
+<ul class="simple">
+<li>Rats may eat 1/4, or 1/2, or all of grain in store (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L67">line 522</a>)</li>
+</ul>
+<p>That the rats have a random chance of eating some or all grain in store is the
+greatest risk of <a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas">HAMURABI.BAS</a>.</p>
+<p>My first strategy was to calculate the chances of how much grain rats may eat,
+and ensure there is sufficient grain to allow for feeding and planting after
+accounting for the risk.</p>
+<p>I started with a sliding scale variable, from liberal to conservative, and,
+to modify this value in proportion to wealth.</p>
+<p>I struggled with the strategy for many days until I finally realized that rats
+can't eat grain that isn't there: We should aim to <em>carry the minimum amount of
+grain needed</em> to feed our population and seed our plantable acres.</p>
+</div>
+<div class="section" id="land">
+<h2>Land</h2>
+<p>We &quot;bank&quot; our surplus grain by purchasing land. We can purchase far more land
+than is necessary, sometimes as much as 4x more acres than needed to win the
+game, leaving hundreds of acres unplantable.</p>
+<p>This land acts as an investment, available for sale on poor harvest years.</p>
+<p>We don't have any care for the value of land. Though it is variable, it would be
+foolish to try to &quot;play the stock market&quot;, as any amount of bushels not
+invested in land is at risk of being eaten by rats.  Purchasing land ensures
+safe store of value -- <strong>rats cannot eat land!</strong></p>
+<p><em>Financial lesson</em>: <strong>All but your emergency fund should be invested.</strong></p>
+</div>
+<div class="section" id="plague">
+<h2>Plague!</h2>
+<ul class="simple">
+<li>There is a 15% chance of plague, reducing population by 50% (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L77">line 542</a>).</li>
+</ul>
+<p>This sounds awful, to lose 50% of your population in a year!  However, these
+deaths are not counted against your score, only deaths by starvation.</p>
+<p>Your population is always growing, which reduces wealth (acres per person), and
+plagues immediately <strong>double the wealth</strong> of your remaining population. plagues
+are an act of god, nobody blames you for this.  It is surprisingly advantageous
+to have a plague, you should look forward to it!</p>
+<p><em>Political lesson</em>: <strong>Bioweapons are surprisingly effective at increasing the
+wealth of the remaining population.</strong></p>
+</div>
+<div class="section" id="starvation">
+<h2>Starvation</h2>
+<p>Starving 45% or more of the population results in impeachment (failure) (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L80">line
+552</a>), and starving any more than 3% of the population results in a reduced
+score (<a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas#L106">line 895</a>).</p>
+<p><strong>But this means up to 3% of the population can be starved without consequences!</strong></p>
+<p>As wealth is the only other determining factor of your score, and that wealth
+is a function of the number of acres per person, reducing the population by
+starvation is advantageous.</p>
+<p>By systematically reducing the population by 3% each turn, we reduce the number
+of mouths to feed, and increase the wealth of the remaining population.</p>
+<p><em>Political lesson</em>: <strong>A little bit of &quot;world hunger&quot; effectively increases the
+wealth of the remaining population.</strong></p>
+</div>
+<div class="section" id="first-turn">
+<h2>First turn</h2>
+<p>In the year prior to your first term, your predecessor successfully harvested
+3 bushels per 1,000 acres of land and rats have eaten only 200 bushels,
+leaving you with 2,800 bushels to feed 100 people.</p>
+<p>Given our &quot;Winning Strategy&quot;, on the first turn you should:</p>
+<ul class="simple">
+<li>Feed your people 1,940 bushels of food (systematically starving 3 of them).</li>
+<li>Plant all 1,000 acres with 500 bushels of food.</li>
+<li>Buy land with remaining 360 bushels.</li>
+</ul>
+</div>
+<div class="section" id="final-turn">
+<h2>Final Turn</h2>
+<p>The game completes on the 11th turn, but the 10th turn is the final turn to
+decide how much to feed your people and how many acres to plant with seed.
+However, the game <em>does not account for how much food is remaining</em> after
+your final turn, only the wealth represented by acres of land.</p>
+<p>Therefore, on your final turn you should continue to calculate to feed your
+people enough food to systematically starve 3% of the population, and <strong>plant 0
+acres</strong> for food.</p>
+<p><em>Political lesson</em>: <strong>You will be remembered for only the actions of the years
+you are in office, not by the consequences left to your successor.</strong></p>
+</div>
+<div class="section" id="autoplayer">
+<h2>Autoplayer</h2>
+<p>Video of <a class="reference external" href="https://github.com/jquast/hamurabi.py/blob/develop/play-hamurabi-vs-apple-1.py">play-hamurabi-vs-apple-1.py</a>,</p>
+<video controls="controls" width="800" height="600" name="My First tile engine">
+  <source src="https://www.jeffquast.com/hamurabi-autoplayer.mov">
+</video></div>
+<div class="section" id="conclusion">
+<h2>Conclusion</h2>
+<p>By implementing the strategy outlined above, we can win 99% of games played, 95%
+with the highest possible score.</p>
+<p>I'm a very big fan of <a class="reference external" href="https://en.wikipedia.org/wiki/Will_Wright_(game_designer)">Will Wright</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/SimCity_(1989_video_game)">SimCity</a>, and <a class="reference external" href="https://en.wikipedia.org/wiki/SimCity_2000">SimCity 2000</a>, and the works of <a class="reference external" href="https://en.wikipedia.org/wiki/Jay_Wright_Forrester">Jay Wright
+Forrester</a> that <a class="reference external" href="https://logicmag.io/play/model-metropolis/">inspired
+the mechanics</a> of those games.</p>
+<p><a class="reference external" href="https://github.com/philspil66/Hamurabi/blob/main/hammurabi.bas">HAMURABI.BAS</a> is a very simple, perhaps the most simple, city-building game of
+all time at just 100 lines of BASIC code. Even so, solving for the optimal
+winning strategy provided insights into our financial and political systems,
+likely beyond the intent of the original authors.</p>
+<p>This interaction of the player's mind of the computer's simulation is the most
+rewarding part of playing these games. This emergent behavior creates a joint
+fantasy game that makes it feel just as realistic to me today as it did 35 years
+ago when I barely understood the mechanics.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/state-of-terminal-emulation-2025/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/u4_engine/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

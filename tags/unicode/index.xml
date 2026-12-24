@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Unicode on Articles</title>
+    <link>https://www.jeffquast.com/tags/unicode/</link>
+    <description>Recent content in Unicode on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 07 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/unicode/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Perfecting Terminal Character Width Using Correction Tables</title>
+      <link>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</link>
+      <pubDate>Sun, 07 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</guid>
+      <description>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction tables make near-perfect accuracy possible.&#xA;In past years, I have published a specification of Python wcwidth, and Kovid Goyal has published &amp;quot;The algorithm for splitting text into cells&amp;quot; as part of the Kitty Text Sizing protocol.&#xA;Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode standards, such as whether emoji should be supported at all, down to the very fine details of individual codepoints, categories, and grapheme widths.</description>
+    </item>
+    <item>
+      <title>State of Terminal Emulators in 2025: The Errant Champions</title>
+      <link>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</link>
+      <pubDate>Sun, 02 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/state-of-terminal-emulation-2025/</guid>
+      <description>This is a follow-up to my previous article, Terminal Emulators Battle Royale – Unicode Edition! from 2023, in which I documented Unicode support across terminal emulators. Since then, the ucs-detect tool and its supporting blessed library have been extended to automatically detect support of DEC Private Modes, sixel graphics, pixel size, and software version.&#xA;The ucs-detect program tests terminal cursor positioning by sending visible text followed by control sequences that request the cursor position.</description>
+    </item>
+    <item>
+      <title>Terminal Emulators Battle Royale – Unicode Edition!</title>
+      <link>https://www.jeffquast.com/post/ucs-detect-test-results/</link>
+      <pubDate>Thu, 14 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/ucs-detect-test-results/</guid>
+      <description>It turns out that Unicode support in Terminals is a lot more difficult than it first appears. A quick overview of special support for Unicode characters in Terminals:&#xA;&amp;quot;Wide&amp;quot; or &amp;quot;Fullwidth&amp;quot; characters, particularly for East Asian languages and emojis, are codepoints that occupy two cells in a terminal instead of one. &amp;quot;Zero&amp;quot; width combining characters used in languages such as Arabic, Hebrew, or Hindi do not occupy any cells themselves; instead, they modify the previous character.</description>
+    </item>
+    <item>
+      <title>Offering a solution for Terminal Wide Character issues</title>
+      <link>https://www.jeffquast.com/post/terminal_wcwidth_solution/</link>
+      <pubDate>Sun, 07 Jun 2020 00:01:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/terminal_wcwidth_solution/</guid>
+      <description>Note&#xA;Support for UNICODE_VERSION environment variable will likely be removed, please disregard this article. See https://github.com/jquast/wcwidth/issues/104 for more details.&#xA;Quicktro The printable length of most characters are equal to the number of cells they occupy on the screen: 1 character : 1 cell. However, there are categories of characters that occupy 2 cells (full-width), and others that occupy 0 cells (zero-width).&#xA;All popular terminals support displaying full and zero-width Unicode characters correctly.</description>
+    </item>
+  </channel>
+</rss>

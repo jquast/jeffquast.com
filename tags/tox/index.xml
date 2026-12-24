@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tox on Articles</title>
+    <link>https://www.jeffquast.com/tags/tox/</link>
+    <description>Recent content in Tox on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 09 Dec 2016 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/tox/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>On using tox in CI environments</title>
+      <link>https://www.jeffquast.com/post/using_tox_with_ci/</link>
+      <pubDate>Fri, 09 Dec 2016 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/using_tox_with_ci/</guid>
+      <description>From a single tox.ini file, all stages of software development may be defined and easily shared. We&#39;ve removed the need of programming in any kind of OS-dependent bash, batch, or Makefile. The barriers for discovering how to prepare an environment and execute tests is reduced for newcomers, and reduces the cost of making changes in the test-&amp;gt;build-&amp;gt;release cycle. We may easily test new versions of python as they are released with minimal changes.</description>
+    </item>
+    <item>
+      <title>Technical writing with sphinx</title>
+      <link>https://www.jeffquast.com/post/technical_writing_with_sphinx/</link>
+      <pubDate>Sat, 13 Feb 2016 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/technical_writing_with_sphinx/</guid>
+      <description>Good technical writing for a suitably complex python project, technical guide, or even a book, will require a supporting structure to sufficiently abstract the commands needed to check and compile it.&#xA;Writing a guidebook across a team of writers and developers, we can integrate sphinx, tox, and many other free tools and services. Many features of sphinx are listed on their Welcome page, but this article will focus on:</description>
+    </item>
+  </channel>
+</rss>

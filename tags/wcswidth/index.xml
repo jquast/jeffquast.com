@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Wcswidth on Articles</title>
+    <link>https://www.jeffquast.com/tags/wcswidth/</link>
+    <description>Recent content in Wcswidth on Articles</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 07 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://www.jeffquast.com/tags/wcswidth/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Perfecting Terminal Character Width Using Correction Tables</title>
+      <link>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</link>
+      <pubDate>Sun, 07 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/</guid>
+      <description>Measuring terminal Unicode width has always been a difficult problem. Per-terminal correction tables make near-perfect accuracy possible.&#xA;In past years, I have published a specification of Python wcwidth, and Kovid Goyal has published &amp;quot;The algorithm for splitting text into cells&amp;quot; as part of the Kitty Text Sizing protocol.&#xA;Terminal emulator authors have agreed to disagree on many broad interpretations of Unicode standards, such as whether emoji should be supported at all, down to the very fine details of individual codepoints, categories, and grapheme widths.</description>
+    </item>
+  </channel>
+</rss>

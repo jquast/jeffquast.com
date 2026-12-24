@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+
+
+ <html class="no-js"> 
+<head>
+    <title>Terminal Output Sequences &middot; Articles</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="author" content="Jeff Quast">
+    <meta name="description" content="Software Engineer">
+    <meta name="generator" content="Hugo 0.123.7">
+
+    
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" type="text/css" href="https://www.jeffquast.com/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/styles/tomorrow.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,300,700|Lora:400,700,400italic" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="https://www.jeffquast.com/css/custom.css">
+    
+</head>
+
+<body>
+    
+    <div class="off-canvas">
+    <figure class="avatar">
+        <img src="https://www.jeffquast.com/img/avatar.jpg" title="Jeff Quast">
+    </figure>
+    <div class="bio">
+        
+        <h1>Jeff Quast</h1>
+        
+        
+        <p>Software Developer</p>
+        
+    </div>
+    <nav>
+
+        
+
+        
+        <h6>Subscribe</h6>
+        
+
+        <ul>
+            <li><a target="_blank" href="https://www.jeffquast.com/index.xml">RSS feed</a></li>
+        </ul>
+
+        
+        <h6>contact@jeffquast.com</h6>
+        
+
+        <ul>
+        
+            <li><a target="_blank" href="//github.com/jquast">Github</a></li>
+        
+        </ul>        
+    </nav>
+</div>
+
+
+    <div class="site-wrapper">
+        <header>
+	<div class="h-wrap">
+		
+		<h1 class="title"><a href="https://www.jeffquast.com/">Articles</a></h1>
+		
+		<a class="menu-icon" title="Menu"><span class="lines"></span></a>
+	</div>
+</header>
+        
+        <section class="single-wrap">
+            <article class="single-content" itemscope itemtype="//schema.org/BlogPosting">
+                <div class="feat">
+                    <h5 class="page-date">
+                    <time datetime="" itemprop="datePublished">
+                    28. November 2015
+                    </time>
+                    </h5>
+                </div>
+                <h1 class="page-title" itemprop="name headline">Terminal Output Sequences</h1>
+                <div itemprop="articleBody">
+                    <div class="document">
+
+
+<p>Terminal Programming with Python series 2: Terminal Output Sequences</p>
+<div class="section" id="introduction">
+<h2>Introduction</h2>
+<p>A student new to Systems Programming will eventually stumble upon a strange
+method for printing color in a terminal.  They might see something like the
+Arch Linux <a class="reference external" href="https://wiki.archlinux.org/index.php/Color_Bash_Prompt">Color Bash Prompt</a> guide, introducing a table of shell variables
+that appear something like a markup language for:</p>
+<pre class="literal-block">
+magenta = '\x1b[0;35m'
+
+print(magenta + 'magenta is an original primary CGA color.')
+</pre>
+<p>In this article we will examine how the magic string <tt class="docutils literal">\x1b[0;35m</tt> may be
+constructed with some determinism.  Then, view the source code of <a class="reference external" href="http://invisible-island.net/xterm/">xterm(1)</a>
+to learn how they are interpreted.  Finally, we will look at a class of
+sequences parsed by <a class="reference external" href="http://invisible-island.net/xterm/">xterm(1)</a> that elicit a response from your terminal
+emulator.</p>
+</div>
+<div class="section" id="capabilities">
+<h2>Capabilities</h2>
+<p>If we review the manual for <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man5/terminfo.5">terminfo(5)</a>:</p>
+<pre class="literal-block">
+$ man 5 terminfo
+</pre>
+<p>We discover a database of terminal capabilities that allows us to construct
+these special sequence strings.  If we <a class="reference external" href="http://www.amazon.com/termcap-terminfo-OReilly-Nutshell-Linda/dp/0937175226">dig deeper</a>,
+we will find a parameterized language for describing terminal capabilities.</p>
+<p>The <a class="reference external" href="http://invisible-island.net/ncurses/terminfo.src.html#tic-xterm-basic">termcap.src</a> file is authored in a special language that helps associate
+terminals defined by <tt class="docutils literal">TERM</tt> environment value to their terminal capability
+strings.</p>
+<p>With the <a class="reference external" href="https://docs.python.org/3.3/howto/curses.html">curses</a> module of python, we can access the C library routines that
+for the capabilities database defined by <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man5/terminfo.5">terminfo(5)</a>:</p>
+<pre class="literal-block">
+import curses
+curses.setupterm()
+
+cyan = curses.tparm(curses.tigetstr('setaf'),
+                    curses.COLOR_CYAN).decode()
+
+print(cyan + 'cyan is a primary CGA color.')
+</pre>
+<p>The <a class="reference external" href="https://pypi.python.org/pypi/blessed/">blessed</a> library provides a much simpler interface:</p>
+<pre class="literal-block">
+import blessed
+term = blessed.Terminal()
+
+print(term.red + 'red was not introduced until EGA.')
+</pre>
+<p>Although you are welcome to print raw strings directly to the user's terminal,
+as often recommended by introductory guides, using the <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man5/terminfo.5">terminfo(5)</a> database
+ensures the correct sequences for the given user's <tt class="docutils literal">TERM</tt> environment value
+are used.  It also allows the Operating System to maintain terminal support
+independently of your software.</p>
+</div>
+<div class="section" id="rendering">
+<h2>Rendering</h2>
+<p>The ASCII control character <em>ESCAPE</em> (<tt class="docutils literal">\x1b</tt>) begins a detour to a special
+processing routine when received by a terminal emulator.  The string phrase
+<tt class="docutils literal">'\x1b[1;35m'</tt> is meaningful as a kind of markup language.</p>
+<p>We can read this as a standard polish notation parser: placing arguments onto
+the stack, then calling the defining function:</p>
+<ul class="simple">
+<li><tt class="docutils literal">\x1b[</tt> is the <a class="reference external" href="http://invisible-island.net/xterm/ctlseqs/ctlseqs.html#h2-Functions-using-CSI-_-ordered-by-the-final-character_s_">Control Sequence Inducer</a> (CSI) sequence,</li>
+<li>followed by parameters <tt class="docutils literal">1;31</tt> (<em>Bold</em>, <em>Magenta</em>),</li>
+<li>with final function <tt class="docutils literal">m</tt> for <a class="reference external" href="http://www.vt100.net/docs/vt510-rm/SGR">Select Graphics Rendition</a> (SGR).</li>
+</ul>
+<div class="section" id="xterm">
+<h3>xterm</h3>
+<p>Most modern terminal emulators export environment value <tt class="docutils literal">TERM=xterm</tt>, even
+though their parser is not fully compatible. This marks the behavior and code
+for <a class="reference external" href="http://invisible-island.net/xterm/">xterm(1)</a> as the most principal and correct.</p>
+<p>Within a 2,740-line function, <tt class="docutils literal">doparsing()</tt>, we find the <a class="reference external" href="https://github.com/joejulian/xterm/blob/defc6dd5684a12dc8e56cb6973ef973e7a32caa3/charproc.c#L2673-2685">application of the
+color red</a>:</p>
+<pre class="literal-block">
+2673                 case 31:
+(...)
+2679                 case 37:
+2680                     if_OPT_ISO_COLORS(screen, {
+2681                         xw-&gt;sgr_foreground = (op - 30);
+2682                         xw-&gt;sgr_extended = False;
+2683                         setExtendedFG(xw);
+2684                     });
+3685                     break;
+</pre>
+<p>We can see a fall-through switch statement for the numeric parameter 31
+through 37 and setting the foreground color.  Similar code
+can be found in Microsoft's <a class="reference external" href="https://github.com/PowerShell/Win32-OpenSSH/blob/e743b54a61a272fc403ff288f98150ddd2065838/contrib/win32/win32compat/ansiprsr.c#L438">upcoming win32 OpenSSH client</a>.</p>
+</div>
+<div class="section" id="interesting-and-strange">
+<h3>Interesting and Strange</h3>
+<p>Now that we have clearly defined the markup language and its acting parser, we
+have time to discover some interesting sequences we may not have seen before.
+Some strings, such as the DEC tube alignment test, have no capability name
+in the <a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man5/terminfo.5">terminfo(5)</a> database.  In such cases, it is necessary to print
+these sequences directly.</p>
+<p>The DEC tube alignment test sequence causes the screen to <strong>fill</strong>,
+a sort of inverse clear screen:</p>
+<pre class="literal-block">
+print('\x1b#8')
+</pre>
+<p>We also find ways to manipulate our <strong>character set</strong>, making our output text
+incomprehensible -- put this in your co-worker's <tt class="docutils literal">.profile</tt> for a holiday
+laugh:</p>
+<pre class="literal-block">
+printf &quot;\x1b(0\x1b)B&quot;
+</pre>
+<p>Which reads,</p>
+<ul class="simple">
+<li>Designate G0 Character Set as DEC Special Character and Line Drawing,</li>
+<li>Designate G1 Character Set as US-ASCII.</li>
+</ul>
+<p>You may have noticed a similar problem occurs as a byproduct when
+accidentally outputting a binary file directly to the terminal. The
+<a class="reference external" href="http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/reset.1">reset(1)</a> command may be executed to reset your terminal.  Or, you
+may simply emit the sequence, <tt class="docutils literal">ESC c</tt> to correct your terminal:</p>
+<pre class="literal-block">
+printf &quot;\x1bc&quot;
+</pre>
+<p>There are several more interesting sequences, the <a class="reference external" href="https://pypi.python.org/pypi/blessed/">blessed</a> library provides
+access to many of the common state-changing sequences as context managers:</p>
+<ul class="simple">
+<li><a class="reference external" href="http://blessed.readthedocs.org/en/latest/api.html#blessed.terminal.Terminal.hidden_cursor">hidden_cursor</a>: hides cursor, restoring visibility on exit.</li>
+<li><a class="reference external" href="http://blessed.readthedocs.org/en/latest/api.html#blessed.terminal.Terminal.location">location</a>: Temporarily move the cursor, restoring original position on exit.</li>
+<li><a class="reference external" href="http://blessed.readthedocs.org/en/latest/api.html#blessed.terminal.Terminal.fullscreen">fullscreen</a>: Switch to secondary screen, restoring primary screen on exit.</li>
+<li><a class="reference external" href="http://blessed.readthedocs.org/en/latest/api.html#blessed.terminal.Terminal.keypad">keypad</a>: Enable directional keypad input.</li>
+</ul>
+<p>The reader is encouraged to investigate the source code of their preferred
+terminal emulator and try some of the more interesting capabilities found
+there.</p>
+</div>
+</div>
+<div class="section" id="reactor">
+<h2>Reactor</h2>
+<p>Applications may write hidden messages that change the state of your terminal,
+but they may also request your terminal emulator to write hidden messages in
+return!</p>
+<p>Let's try one, <em>Report Cursor Position</em>:</p>
+<pre class="literal-block">
+$ printf &quot;\x1b[6n&quot;; read input
+$ set | grep ^input
+input=$'\E[38;1R'
+</pre>
+<p>This is a feature of the <a class="reference external" href="https://pypi.python.org/pypi/blessed/">blessed</a> library:</p>
+<pre class="literal-block">
+import blessed
+term = blessed.Terminal()
+
+print(term.get_location())
+</pre>
+<p>There are other sequences that cause a terminal emulator to write a response,
+some terminals respond to the raw control character, <em>^E</em> (<tt class="docutils literal">\x05</tt>) with
+a terminal identifier, such as <a class="reference external" href="http://www.chiark.greenend.org.uk/~sgtatham/putty/">PuTTY</a>.</p>
+<div class="section" id="espionage">
+<h3>Espionage</h3>
+<p>We can elicit responses of a variety of details about the client through this
+in-band control channel, and we can temporarily disable echo to ensure it is
+hidden and collected without the user's knowledge.</p>
+<p>Combined with the protocol such as ssh or telnet, we can produce a fingerprint
+and guess of the client's operating system with a very high confidence value.</p>
+<p>Furthermore, we can deduce the round trip time to the distant end's
+emulator, allowing us to estimate actual time of transmission and receipt
+of I/O, an important factor in providing responsive interfaces.</p>
+</div>
+</div>
+<div class="section" id="whatis-telnet-org">
+<h2>whatis.telnet.org</h2>
+<p>An upcoming project will be an interactive, fingerprinting telnet server.  It
+will produce a private report of all of the details it was able to retrieve,
+and hosted at telnet address <tt class="docutils literal">whatis.telnet.org</tt>.</p>
+</div>
+</div>
+                </div>
+                <div class="feat share">
+                    <a href="//twitter.com/share" class="popup">
+                        <span class="icon-twitter"></span>
+                    </a>
+                </div>
+                
+                
+
+                
+                    <a rel="next" href="https://www.jeffquast.com/post/technical_writing_with_sphinx/" id="next">
+                        <span class="nav-title nav-title-next"></span> &rarr;
+                    </a>
+                
+                
+                    <a rel="prev" href="https://www.jeffquast.com/post/terminal_1/" id="prev">
+                        &larr; <span class="nav-title nav-title-prev"></span>
+                    </a>
+                
+            </article>
+        </section>
+
+        <footer>
+	
+	<small>have a day.</small>
+	
+</footer>
+    </div>
+    
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+<script src="https://www.jeffquast.com/js/main.js"></script>
+
+
+
+
+<!-- Syntax highlighting -->
+<script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/8.6/highlight.min.js"></script>
+<script>hljs.initHighlightingOnLoad();</script>
+</body>
+</html>

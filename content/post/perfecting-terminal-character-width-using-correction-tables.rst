@@ -267,7 +267,16 @@ correction tables::
 
     uvx --from ucs-detect ucs-browser
 
-If you found this work useful, please consider sponsering_ me on GitHub.
+
+.. figure:: /images/blessed-with-correction-tables.png
+   :target: /images/blessed-with-correction-tables.png
+   :align: center
+
+   blessed_ library demonstration of correction tables in use
+
+
+
+https://www.jeffquast.com/post/perfecting-terminal-character-width-using-correction-tables/
 
 .. _blessed: https://blessed.readthedocs.io/
 .. _center(): https://wcwidth.readthedocs.io/en/latest/api.html#wcwidth.center

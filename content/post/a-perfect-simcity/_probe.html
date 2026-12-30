@@ -47,26 +47,27 @@
   }
   #simcity-embed.simcity-zoomed canvas.simcity-grabbing { cursor: grabbing; }
   /* Every control floating over the map is sized from one place, so the
-     zoom, VGA/EGA/Mono, sound, music and fullscreen buttons all tap alike.
-     The top-right group is a flex row, and wraps to two rows on narrow
-     screens rather than being packed by hand-counted pixel offsets. */
+     zoom, sound, music and fullscreen buttons and the overlay toggles all
+     tap alike.  The top-right group is a flex row. */
   #simcity-embed .simcity-topbar {
     position: absolute; top: 6px; right: 6px; z-index: 5;
     display: flex; justify-content: flex-end; gap: 4px;
     max-width: calc(100% - 94px);
   }
-  #simcity-embed .simcity-modebar,
   #simcity-embed .simcity-iconbar {
     display: flex; justify-content: flex-end; gap: 4px;
   }
-  #simcity-embed .simcity-setbar {
+  #simcity-embed .simcity-bottomright {
     position: absolute; bottom: 6px; right: 6px; z-index: 5;
-    display: flex; flex-wrap: wrap; justify-content: flex-end;
+    display: flex; flex-direction: column; align-items: flex-end;
     gap: 4px; max-width: calc(100% - 12px);
   }
+  #simcity-embed .simcity-mapbar {
+    display: flex; flex-wrap: wrap; justify-content: flex-end;
+    gap: 4px; max-width: 100%;
+  }
   #simcity-embed .simcity-zoombar button,
-  #simcity-embed .simcity-modebar button,
-  #simcity-embed .simcity-setbar button,
+  #simcity-embed .simcity-mapbar button,
   #simcity-embed .simcity-fscreen {
     box-sizing: border-box;
     display: inline-flex; align-items: center; justify-content: center;
@@ -75,24 +76,19 @@
     min-height: 36px;
   }
   #simcity-embed .simcity-zoombar button:hover,
-  #simcity-embed .simcity-modebar button:hover,
-  #simcity-embed .simcity-setbar button:hover,
+  #simcity-embed .simcity-mapbar button:hover,
   #simcity-embed .simcity-fscreen:hover { background: rgba(0, 0, 0, .85); }
   #simcity-embed .simcity-zoombar button,
   #simcity-embed .simcity-fscreen {
     width: 36px; padding: 0; font-size: 16px;
   }
-  #simcity-embed .simcity-modebar button {
-    font-size: 13px; padding: 0 10px;
-  }
-  #simcity-embed .simcity-setbar button {
+  #simcity-embed .simcity-mapbar button {
     font-size: 12px; padding: 0 10px; min-height: 32px;
   }
   #simcity-embed #simcity-music.simcity-fscreen:not(.simcity-sound-on) {
     text-decoration: line-through; color: #bbb;
   }
-  #simcity-embed .simcity-modebar button.simcity-mode-active,
-  #simcity-embed .simcity-setbar button.simcity-mode-active {
+  #simcity-embed .simcity-mapbar button.simcity-mode-active {
     background: rgba(40, 100, 170, .85); border-color: #8ac; font-weight: bold;
   }
   @media (max-width: 700px) {
@@ -100,25 +96,25 @@
       flex-direction: column; align-items: flex-end;
       max-width: calc(100% - 12px);
     }
-    #simcity-embed .simcity-modebar { order: 1; }
-    #simcity-embed .simcity-setbar button { font-size: 11px; padding: 0 8px; }
+    #simcity-embed .simcity-mapbar button { font-size: 11px; padding: 0 8px; }
   }
   @media (pointer: coarse) {
     #simcity-embed .simcity-zoombar button,
     #simcity-embed .simcity-fscreen { width: 40px; }
     #simcity-embed .simcity-zoombar button,
-    #simcity-embed .simcity-modebar button,
     #simcity-embed .simcity-fscreen { min-height: 40px; }
-    #simcity-embed .simcity-setbar button { min-height: 36px; }
+    #simcity-embed .simcity-mapbar button { min-height: 36px; }
   }
   #simcity-embed .simcity-zoombar,
   #simcity-embed .simcity-topbar,
-  #simcity-embed .simcity-setbar {
+  #simcity-embed .simcity-mapbar,
+  #simcity-embed .simcity-legend {
     transition: opacity .25s ease;
   }
   #simcity-embed.simcity-chrome-hidden .simcity-zoombar,
   #simcity-embed.simcity-chrome-hidden .simcity-topbar,
-  #simcity-embed.simcity-chrome-hidden .simcity-setbar {
+  #simcity-embed.simcity-chrome-hidden .simcity-mapbar,
+  #simcity-embed.simcity-chrome-hidden .simcity-legend {
     opacity: 0; pointer-events: none;
   }
   /* In the article a touch device keeps the overlays up: there is no idle
@@ -128,7 +124,8 @@
   @media (pointer: coarse) {
     #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-zoombar,
     #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-topbar,
-    #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-setbar {
+    #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-mapbar,
+    #simcity-embed.simcity-chrome-hidden:not(.simcity-in-fullscreen) .simcity-legend {
       opacity: 1; pointer-events: auto;
     }
   }
@@ -152,6 +149,19 @@
     position: absolute; top: 6px; left: 6px; z-index: 5;
     display: flex; gap: 4px;
   }
+  #simcity-embed .simcity-legend {
+    position: absolute; top: 50%; left: 6px; transform: translateY(-50%);
+    z-index: 5; display: none; flex-direction: column; align-items: center;
+    gap: 3px; padding: 4px 6px; pointer-events: none;
+    background: rgba(0, 0, 0, .55); border: 1px solid #666;
+    border-radius: 3px; color: #fff; font-size: 10px; line-height: 1;
+  }
+  #simcity-embed .simcity-legend.simcity-legend-on { display: flex; }
+  #simcity-embed .simcity-legend-steps {
+    display: flex; flex-direction: column-reverse;
+    width: 14px; height: 96px; border: 1px solid #444;
+  }
+  #simcity-embed .simcity-legend-steps i { flex: 1; display: block; }
   @media (pointer: coarse) {
     #simcity-embed input[type=range] { min-height: 26px; }
   }
@@ -308,16 +318,16 @@
   </div>
   <div class="simcity-screen" id="simcity-screen">
     <canvas id="simcity-canvas"></canvas>
+    <div class="simcity-legend" id="simcity-legend" aria-hidden="true">
+      <span>max</span>
+      <span class="simcity-legend-steps" id="simcity-legend-steps"></span>
+      <span>min</span>
+    </div>
     <div class="simcity-zoombar">
       <button id="simcity-zoomout" type="button" title="Zoom out">-</button>
       <button id="simcity-zoomin" type="button" title="Zoom in">+</button>
     </div>
     <div class="simcity-topbar">
-      <div class="simcity-modebar" id="simcity-modebar">
-        <button type="button" data-mode="vga" title="256-color VGA/MCGA tiles (8x8)">VGA</button>
-        <button type="button" data-mode="ega" class="simcity-mode-active" title="Hires EGA tiles (16x16)">EGA</button>
-        <button type="button" data-mode="mono" title="Hercules/mono tiles (16x16)">Mono</button>
-      </div>
       <div class="simcity-iconbar">
         <button id="simcity-music" class="simcity-fscreen" type="button"
                 title="Music off">&#x266B;</button>
@@ -327,15 +337,19 @@
                 title="Fullscreen">&#x26F6;</button>
       </div>
     </div>
-    <div class="simcity-setbar" id="simcity-setbar">
-      <button type="button" data-set="classic" class="simcity-mode-active"
-              title="The original SimCity tiles and sprites">Classic</button>
-      <button type="button" data-set="asia" title="Ancient Asia graphics set">Ancient Asia</button>
-      <button type="button" data-set="feur" title="Future Europe graphics set">Future Europe</button>
-      <button type="button" data-set="fusa" title="Future USA graphics set">Future USA</button>
-      <button type="button" data-set="medi" title="Medieval Times graphics set">Medieval</button>
-      <button type="button" data-set="moon" title="Moon Colony graphics set">Moon Colony</button>
-      <button type="button" data-set="west" title="Wild West graphics set">Wild West</button>
+    <div class="simcity-bottomright">
+      <div class="simcity-mapbar" id="simcity-mapbar">
+        <button type="button" data-layer="landValue"
+                title="Land value, cyan through magenta to red as the DOS map view drew it">Land Value</button>
+        <button type="button" data-layer="pollution"
+                title="Pollution, on the same ramp">Pollution</button>
+        <button type="button" data-layer="crime"
+                title="Crime rate, on the same ramp">Crime</button>
+        <button type="button" data-layer="population"
+                title="Population density of the zones, smoothed the way the engine does">Population</button>
+        <button type="button" data-layer="coverage"
+                title="The 2x2 cells whose land value and crime are counted in the city averages">Coverage</button>
+      </div>
     </div>
   </div>
   <div class="simcity-bar" id="simcity-bottom">
